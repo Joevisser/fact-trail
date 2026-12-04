@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fact Trail</title>
+<meta name="description" content="Guess the mystery country in 6 tries. Start with an obscure fun fact, follow the warmer and colder clues, and watch your guesses light up on the globe.">
+<meta property="og:title" content="Fact Trail: a daily country puzzle">
+<meta property="og:description" content="Guess the mystery country in 6 tries. Start with an obscure fun fact, follow the warmer and colder clues, and watch your guesses light up on the globe.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#2140c4">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232140c4%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2220%22%20fill%3D%22%235fb7ff%22/%3E%3Cpath%20d%3D%22M20%2022c6%202%208%208%2014%206s8%204%2012%202M16%2036c8-2%2010%206%2018%204s8%204%2014%200%22%20fill%3D%22none%22%20stroke%3D%22%23ffd23f%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2220%22%20r%3D%226%22%20fill%3D%22%23ff5a3c%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful daily puzzle, friendly and quick
+   IDEA: a travel postcard you flip through, one clue per card, with a stamp
+   PICTURE: the big clue postcard plus a live thermometer of how close you are
+   COLOUR+TYPE: cobalt field, sunny yellow support, hot coral accent; Archivo Black + Nunito Sans
+   LAYOUT: one centred column, card first, guess box, then the trail of guesses */
+:root{color-scheme:light dark;--bg:light-dark(#2140c4,#0d1640);--card:light-dark(#fffdf7,#18224f);--ink:light-dark(#141a33,#eef1ff);--soft:light-dark(#5a6285,#a9b2dc);--line:light-dark(#e3e0d4,#2c3770);--sun:#ffd23f;--hot:#ff5a3c;--ice:#5fb7ff;--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.disp{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{color:var(--on);padding:28px 0 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(34px,8vw,48px);letter-spacing:-.5px}
+header h1 span{color:var(--sun)}
+.meta{font-weight:700;opacity:.85;font-size:15px}
+.hbtn{background:transparent;border:2px solid rgba(255,255,255,.5);color:var(--on);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:800}
+</style>
+<div class="wrap">
+<header>
+  <div><h1>Fact <span>Trail</span></h1><div class="meta" id="meta">Daily country puzzle</div></div>
+  <button class="hbtn" id="howBtn" aria-expanded="false" aria-controls="how">How to play</button>
+</header>
+
+<style>
+#how{background:var(--sun);color:#141a33;border-radius:18px;padding:16px 20px;margin-bottom:16px;display:none}
+#how.open{display:block}
+#how ol{margin:6px 0 0;padding-left:20px}
+</style>
+<section id="how" aria-label="How to play">
+  <strong>Guess the mystery country in 6 tries.</strong>
+  <ol>
+    <li>You start with one obscure fun fact.</li>
+    <li>Each wrong guess tells you how far away you are, which direction to go, and whether you're <b>warmer</b> or <b>colder</b> than your last guess.</li>
+    <li>Every miss also unlocks a new fact, and each one makes the country easier to recognise.</li>
+  </ol>
+</section>
+
+<style>
+.post{background:var(--card);border-radius:22px;padding:22px 22px 20px;position:relative;box-shadow:0 14px 0 -6px rgba(0,0,0,.18),0 24px 40px -18px rgba(0,0,0,.45);overflow:hidden}
+.post::after{content:"";position:absolute;inset:auto 0 0 0;height:8px;background:repeating-linear-gradient(90deg,var(--hot) 0 22px,var(--card) 22px 30px,var(--ice) 30px 52px,var(--card) 52px 60px)}
+.stamp{position:absolute;top:16px;right:16px;width:74px;height:84px;border:3px dashed var(--line);border-radius:6px;display:grid;place-items:center;text-align:center;transform:rotate(4deg);background:light-dark(#fff4c7,#24306a)}
+.stamp b{display:block;font-family:"Archivo Black",sans-serif;font-size:30px;line-height:1;color:var(--hot)}
+.stamp small{font-size:12px;font-weight:800;color:var(--soft)}
+.lbl{font-weight:800;color:var(--soft);font-size:14px;margin:0 90px 8px 0}
+.fact{font-size:clamp(20px,4.6vw,25px);line-height:1.3;font-weight:800;margin:0 90px 14px 0;min-height:3.9em;text-wrap:pretty}
+.fact.flip{animation:flip .45s ease}
+@keyframes flip{from{opacity:0;transform:translateY(10px) rotate(-1deg)}to{opacity:1;transform:none}}
+.dots{display:flex;gap:6px;margin-bottom:6px}
+.dots i{flex:1;height:8px;border-radius:9px;background:var(--line)}
+.dots i.on{background:var(--sun)}
+.dots i.cur{background:var(--hot)}
+.earlier{margin:14px 0 4px;padding:0;list-style:none;display:grid;gap:8px}
+.earlier li{font-size:15px;color:var(--soft);padding-left:28px;position:relative}
+.earlier li span{position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--ink);font-size:12px;font-weight:800;display:grid;place-items:center}
+@media(max-width:420px){.stamp{width:58px;height:66px;top:12px;right:12px}.stamp b{font-size:24px}.lbl,.fact{margin-right:66px}}
+</style>
+<section class="post" aria-live="polite">
+  <div class="stamp"><div><b id="stampN">1</b><small>of 6</small></div></div>
+  <p class="lbl" id="clueLbl">Clue 1</p>
+  <p class="fact" id="fact"></p>
+  <div class="dots" id="dots"></div>
+  <ul class="earlier" id="earlier"></ul>
+</section>
+
+<style>
+.therm{margin:22px 0 6px;color:var(--on)}
+.therm .row{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-bottom:6px}
+.tube{height:18px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
+.tube i{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;background:linear-gradient(90deg,var(--ice),var(--sun) 60%,var(--hot));transition:width .6s ease}
+</style>
+<section class="therm" aria-label="Closeness">
+  <div class="row"><span>Freezing</span><span id="thermTxt">Make a guess</span><span>Burning hot</span></div>
+  <div class="tube"><i id="merc"></i></div>
+</section>
+
+<style>
+.guessbox{position:relative;margin-top:16px}
+.gform{display:flex;gap:8px}
+.gform input{flex:1;font:inherit;font-size:17px;font-weight:700;padding:12px 16px;min-height:52px;border-radius:14px;border:3px solid transparent;background:var(--card);color:var(--ink)}
+.gform input:focus{border-color:var(--sun);outline:none}
+.go{background:var(--sun);color:#141a33;border:0;border-radius:14px;padding:0 22px;font-weight:800;min-height:52px}
+.go:disabled{opacity:.5;cursor:default}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border-radius:14px;box-shadow:0 16px 30px -10px rgba(0,0,0,.45);list-style:none;margin:0;padding:6px;z-index:5;display:none}
+.sug.open{display:block}
+.sug button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:10px 12px;min-height:44px;border-radius:10px;font-weight:700}
+.sug button:hover,.sug button.act{background:light-dark(#fff1b8,#26336f)}
+.msg{color:var(--sun);font-weight:800;min-height:1.6em;margin:8px 2px 0}
+</style>
+<section class="guessbox" id="guessbox">
+  <form class="gform" id="gform" autocomplete="off">
+    <label for="gin" class="sr" style="position:absolute;left:-9999px">Your guess</label>
+    <input id="gin" placeholder="Type a country…" aria-autocomplete="list" aria-controls="sug" spellcheck="false">
+    <button class="go" id="goBtn" type="submit">Guess</button>
+  </form>
+  <ul class="sug" id="sug" role="listbox"></ul>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</section>
+
+<style>
+.globe{margin:18px auto 4px;max-width:360px;text-align:center;color:var(--on)}
+.globe svg{width:100%;height:auto;display:block;touch-action:none;cursor:grab}
+.globe svg:active{cursor:grabbing}
+.globe small{display:block;font-size:13px;opacity:.75;font-weight:700;margin-top:6px}
+.globe .ocean{fill:light-dark(#1a35b0,#0a1233);stroke:rgba(255,255,255,.45);stroke-width:1.5}
+.globe .grat{fill:none;stroke:rgba(255,255,255,.09);stroke-width:.6}
+.globe .land{fill:rgba(255,255,255,.24)}
+.globe .bord{fill:none;stroke:rgba(255,255,255,.35);stroke-width:.4}
+.globe .hit{stroke:#141a33;stroke-width:.8}
+.globe .hit.last{stroke:#fff;stroke-width:2}
+.globe .dot{stroke:#fff;stroke-width:1.5}
+</style>
+<section class="globe" id="globe" aria-label="Globe of your guesses" hidden>
+  <svg id="gsvg" viewBox="0 0 360 360" role="img" aria-label="Globe showing the countries you have guessed"></svg>
+  <small>Drag to spin. Each guess lights up in its warmth colour.</small>
+</section>
+
+<style>
+.trail{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.g{background:var(--card);border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px 14px;border-left:8px solid var(--c,#999)}
+.g .n{font-weight:800;overflow-wrap:anywhere}
+.g .d{font-weight:700;color:var(--soft);white-space:nowrap;font-size:15px;text-align:right}
+.g .t{font-weight:800;font-size:14px;white-space:nowrap;padding:4px 10px;border-radius:99px;background:var(--c);color:#141a33}
+.g svg{width:22px;height:22px;vertical-align:-5px;margin-left:4px}
+.g.win{border-left-color:#3ccf7a}.g.win .t{background:#3ccf7a}
+@media(max-width:420px){.g{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.g .t{grid-column:1/-1;justify-self:start}}
+</style>
+<ol class="trail" id="trail" aria-label="Your guesses"></ol>
+
+<style>
+.result{display:none;background:var(--sun);color:#141a33;border-radius:22px;padding:22px;margin-top:18px;text-align:center}
+.result.open{display:block}
+.result h2{font-size:clamp(28px,7vw,40px);margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
+.stats div{background:rgba(255,255,255,.55);border-radius:12px;padding:8px 4px}
+.stats b{display:block;font-family:"Archivo Black",sans-serif;font-size:24px}
+.stats small{font-size:13px;font-weight:700}
+.rbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.rbtns button{border:0;border-radius:12px;padding:0 18px;min-height:46px;font-weight:800;background:#141a33;color:#fff}
+.rbtns button.alt{background:transparent;border:2px solid #141a33;color:#141a33}
+#shareTxt{width:100%;margin-top:10px;font:14px/1.4 ui-monospace,monospace;border-radius:10px;padding:8px;display:none}
+.note{color:rgba(255,255,255,.75);font-size:13px;text-align:center;margin-top:26px}
+</style>
+<section class="result" id="result" aria-live="polite">
+  <h2 id="rTitle"></h2>
+  <p id="rSub" style="margin:0;font-weight:700"></p>
+  <div class="stats" id="stats"></div>
+  <div class="rbtns">
+    <button id="shareBtn">Copy result</button>
+    <button class="alt" id="practiceBtn">Play a random country</button>
+  </div>
+  <textarea id="shareTxt" rows="4" readonly aria-label="Result to copy"></textarea>
+  <p id="nextTxt" style="margin:12px 0 0;font-weight:700;font-size:14px"></p>
+</section>
+
+<p class="note">197 countries with nine facts each (two hard, two medium and two easy are picked each game). Double-check facts before launching.</p>
+</div>
+
+<script>
+{
+const P=[
+{c:"Japan",h:["A 2023 government survey found it has over 14,000 islands, more than double the number it had counted before.", "It was home to the world's oldest known company, a temple-building firm founded in the year 578.", "Cats outnumber people on some of its small islands."],m:["It has over 100 active volcanoes.", "It has the busiest train station in the world, which handles millions of passengers a day.", "Bullet trains first ran here in 1964."],e:["Its national sport is sumo wrestling.", "Its capital is the world's largest metro area, and Mount Fuji is its highest peak.", "Its flag is a red circle on a white background."]},
+{c:"Morocco",h:["It is home to the oldest university that is still running, founded in 859 by a woman named Fatima al-Fihri.", "It holds roughly 70% of the world's known phosphate reserves.", "Its mud-brick village of Aït Benhaddou appears in Gladiator and Game of Thrones."],m:["In 1777 it became the first country to recognise the independence of the United States.", "In 2022 it became the first African team to reach a men's World Cup semi-final.", "Tagines, slow-cooked in cone-shaped clay pots, come from here."],e:["It has the blue-painted mountain town of Chefchaouen and the Atlas Mountains.", "It sits about 14 km from Spain across a strait, and its cities include Marrakech and Casablanca.", "Its capital is Rabat."]},
+{c:"Canada",h:["It has the longest coastline of any country on Earth.", "It is often said to contain more lakes than the rest of the world combined.", "Basketball was invented by a man from here, James Naismith."],m:["Its federal government has two official languages.", "Its border with its only land neighbour is the longest international border in the world.", "Its province of Quebec is mostly French-speaking."],e:["It produces about three quarters of the world's maple syrup.", "Its flag shows a red maple leaf.", "Its capital is Ottawa."]},
+{c:"Peru",h:["It is said to contain 28 of the world's 32 climate types.", "Potatoes were first domesticated here, and thousands of varieties still grow here.", "Its Rainbow Mountain is striped with colourful minerals."],m:["It shares the world's highest navigable lake with its neighbour.", "Giant ancient line drawings in its desert can only be fully seen from the air.", "Ceviche, raw fish cured in lime juice, is its national dish."],e:["Quechua, the language of the Inca, is one of its official languages.", "The Inca citadel of Machu Picchu is here.", "Its capital is Lima."]},
+{c:"Iceland",h:["It has no standing army.", "Its parliament, founded in 930, is one of the oldest in the world.", "The word \"geyser\" comes from one of its hot springs."],m:["Most people here use names based on a parent's first name, so siblings and parents often have different last names.", "It has no mosquitoes.", "It sits right on a crack between two tectonic plates."],e:["Almost all of its electricity comes from geothermal and hydro power.", "It is an island nation just south of the Arctic Circle, and its capital is the northernmost capital of any sovereign state.", "Its capital is Reykjavík."]},
+{c:"India",h:["It has a floating post office on a lake.", "It is the world's largest producer of milk.", "Its village of Mawsynram is one of the wettest places on Earth."],m:["The ancient board game that became chess was invented here.", "Its film industry makes more films each year than any other.", "Yoga began here."],e:["In 2023 it overtook its neighbour to become the most populous country in the world.", "The Taj Mahal is here.", "Its capital is New Delhi."]},
+{c:"Norway",h:["It helped introduce salmon sushi to Japan in the 1980s.", "It has the world's largest sovereign wealth fund, worth over a trillion US dollars.", "Its Lærdal Tunnel is the longest road tunnel in the world."],m:["Its Arctic archipelago has more polar bears than people.", "Its coast is famous for deep inlets carved by glaciers, called fjords.", "Electric cars make up almost all new car sales here."],e:["It was a homeland of the Vikings.", "The Nobel Peace Prize is awarded in its capital every year.", "Its capital is Oslo."]},
+{c:"Mexico",h:["Parts of its capital are sinking by up to about 50 cm a year.", "It has more Spanish speakers than any other country.", "Colourful boats called trajineras float along the canals of Xochimilco here."],m:["It is home to a pyramid with a bigger volume than the Great Pyramid of Giza.", "Corn was first domesticated here around 9,000 years ago.", "Chocolate was first enjoyed here as a drink."],e:["Its Day of the Dead celebration is on UNESCO's list of intangible heritage.", "It shares a long border with the United States to its north.", "Its capital is Mexico City."]},
+{c:"Egypt",h:["About 95% of its people live on roughly 5% of its land.", "It runs a canal that carries about 12% of global trade.", "Its city of Alexandria was home to a giant lighthouse, one of the Seven Wonders of the Ancient World."],m:["It spans two continents, with its Sinai Peninsula in Asia.", "Its capital is the largest city in the Arab world.", "The Rosetta Stone, the key to reading hieroglyphs, was found here."],e:["The longest river in the world flows north through it to the Mediterranean.", "It is home to the Great Pyramid of Giza, the last surviving Wonder of the Ancient World.", "Its capital is Cairo."]},
+{c:"New Zealand",h:["In 1893 it became the first self-governing country where women could vote in national elections.", "A hill here has one of the longest place names in the world, at 85 letters.", "Its Waitomo Caves glow with thousands of glowworms."],m:["Apart from bats, it has no native land mammals.", "Its national bird is flightless, nocturnal, and lays a huge egg for its size.", "Commercial bungee jumping began here in 1988."],e:["The Lord of the Rings films were shot here.", "Its people are nicknamed after its national bird, the kiwi, and its Indigenous people are the Māori.", "Its capital is Wellington."]},
+{c:"Brazil",h:["It has the largest population of people of Japanese descent outside Japan.", "It borders every South American country except Chile and Ecuador.", "One of its islands has so many venomous snakes that visitors are banned."],m:["It is the only former colony that once served as the seat of its colonizer's royal court.", "It is the world's largest coffee producer.", "Carnival in Rio de Janeiro is one of the biggest parties in the world."],e:["It is the only country in South America whose main language is Portuguese.", "It has won the men's World Cup five times, more than any other country.", "Much of the Amazon rainforest is here."]},
+{c:"Kenya",h:["It is the birthplace of M-Pesa, one of the world's most successful mobile-money systems.", "The Great Rift Valley runs through it.", "Its Lake Turkana is the largest desert lake in the world."],m:["The equator crosses it.", "Its capital has a national park inside city limits where lions roam.", "Its town of Lamu is the oldest Swahili town still lived in."],e:["Huge herds of wildebeest cross into its Maasai Mara every year.", "Its long-distance runners are world-famous, and it borders Tanzania and Ethiopia.", "Its capital is Nairobi."]},
+{c:"Italy",h:["Two independent countries lie entirely inside its borders.", "It has one of the highest numbers of UNESCO World Heritage Sites of any country.", "Its city of Venice is built on more than 100 small islands."],m:["Europe's tallest active volcano is here.", "The musical words piano, opera and soprano come from its language.", "Pizza was invented in its city of Naples."],e:["Its capital was the centre of an ancient empire.", "The country is shaped like a boot.", "Its capital is Rome."]},
+{c:"Australia",h:["It has more than 10,000 beaches.", "Its capital was built from scratch as a compromise between its two largest cities.", "The platypus, one of the only mammals that lays eggs, lives here."],m:["Kangaroos here are thought to outnumber people.", "It has the world's largest coral reef system.", "Uluru, a giant red rock sacred to Aboriginal people, sits in its outback."],e:["It is the only country that covers an entire continent.", "The Sydney Opera House is here.", "Its capital is Canberra."]},
+{c:"Burkina Faso",h:["It hosts FESPACO, Africa's largest film festival.", "Its name means \"land of upright people\".", "Its Grand Mosque of Bobo-Dioulasso is built from mud."],m:["Thomas Sankara was its revolutionary leader in the 1980s.", "It used to be called Upper Volta.", "Its name combines words from two local languages."],e:["It is a landlocked country in West Africa.", "Its capital is Ouagadougou.", "It borders Mali, Niger, Ghana and Ivory Coast."]},
+{c:"Saint Lucia",h:["It has produced two Nobel Prize winners, the most per person of any country.", "It has a \"drive-in volcano\" with bubbling sulphur springs.", "It changed hands between Britain and France 14 times."],m:["It is the only country named after a woman.", "Its twin volcanic peaks, the Pitons, are a UNESCO site.", "Its flag shows triangles that represent its twin peaks."],e:["It is a Caribbean island between Martinique and Saint Vincent.", "Its capital is Castries.", "English is its official language."]},
+{c:"Malta",h:["Its whole population was awarded the George Cross for bravery in World War II.", "Its language is the only Semitic language that is an official EU language.", "It has around 365 churches, roughly one for every day of the year."],m:["Its stone temples are older than Stonehenge and the pyramids of Giza.", "It was ruled for centuries by the Knights of St. John.", "Many Game of Thrones scenes were filmed here."],e:["It is a small island country just south of Sicily.", "Its capital is Valletta.", "Its official languages are Maltese and English."]},
+{c:"Botswana",h:["Its Okavango Delta is a huge river delta that floods inland and never reaches the sea.", "It was among the poorest countries in the world at independence in 1966.", "Its Tsodilo Hills hold over 4,500 rock paintings."],m:["It is one of the world's biggest diamond producers.", "It has the world's largest elephant population.", "Its Makgadikgadi Pans are among the largest salt flats in the world."],e:["The Kalahari Desert covers most of it.", "Its capital is Gaborone.", "It is landlocked and borders South Africa, Namibia and Zimbabwe."]},
+{c:"Gabon",h:["Natural nuclear reactors ran underground at Oklo here about two billion years ago.", "Hippos in its Loango park are famous for swimming in the ocean surf.", "About 10% of its land is protected as national parks."],m:["About 88% of its land is covered by rainforest.", "It is one of Africa's oil producers.", "Huge groups of mandrills live in its Lopé park."],e:["It straddles the equator on Africa's Atlantic coast.", "Its capital is Libreville.", "French is its official language."]},
+{c:"Equatorial Guinea",h:["It is building a brand-new capital city called Ciudad de la Paz.", "It is the only African country with Spanish as an official language.", "Its island of Bioko used to be called Fernando Pó."],m:["Its capital is on an island, not on the mainland.", "It became rich from oil discovered in the 1990s.", "It has one of the smallest populations in Africa."],e:["It lies on the Gulf of Guinea between Cameroon and Gabon.", "Its capital is Malabo.", "It is made up of a mainland part and several islands."]},
+{c:"Montenegro",h:["It uses the euro even though it is not in the European Union.", "It became independent from Serbia in 2006.", "Its Tara River Canyon is one of the deepest canyons in Europe."],m:["Its Bay of Kotor is often compared to a fjord.", "Its name means \"black mountain\".", "Sveti Stefan, a tiny island village, is now a luxury resort."],e:["It is a small Balkan country on the Adriatic Sea.", "Its capital is Podgorica.", "It borders Croatia, Bosnia, Serbia, Kosovo and Albania."]},
+{c:"United Arab Emirates",h:["One of its malls has a full indoor ski slope.", "Only about 12% of the people living here are citizens.", "Its Palm Jumeirah is an artificial island shaped like a palm tree."],m:["It is made up of seven emirates.", "The Burj Khalifa, the tallest building in the world, is here.", "It sent a space probe to Mars in 2020."],e:["Dubai is its best-known city.", "Its capital is Abu Dhabi.", "It sits on the Persian Gulf."]},
+{c:"Laos",h:["Thousands of giant ancient stone jars lie scattered across its Plain of Jars.", "It is the most heavily bombed country per person in history.", "Its Kuang Si waterfall spills into turquoise pools."],m:["It is the only landlocked country in Southeast Asia.", "Its old royal town, Luang Prabang, is famous for monks collecting alms at dawn.", "Sticky rice is eaten at almost every meal."],e:["The Mekong River runs along much of its border with Thailand.", "Its capital is Vientiane.", "It borders Thailand, Vietnam and China."]},
+{c:"Estonia",h:["Skype was developed here.", "In 2005 it became the first country to let people vote online in a nationwide election.", "A field of meteorite craters at Kaali is one of its natural wonders."],m:["It offers \"e-residency\" to people anywhere in the world.", "It regained independence in the \"Singing Revolution\".", "It has more than 2,000 islands."],e:["It is the northernmost of the three Baltic states.", "Its capital is Tallinn.", "It borders Russia and Latvia."]},
+{c:"Sao Tome and Principe",h:["The equator passes through a tiny islet at its southern tip.", "In the early 1900s it was the world's biggest cocoa producer.", "Its rainforests have many birds found nowhere else."],m:["Its Pico Cão Grande is a giant needle of volcanic rock.", "It is Africa's second-smallest country.", "Its people speak Portuguese and local creoles like Forro."],e:["It is a two-island nation in the Gulf of Guinea where Portuguese is spoken.", "Its capital is São Tomé.", "It lies in the Atlantic, off the coast of Gabon."]},
+{c:"Jordan",h:["Its only seaport is Aqaba, on the Red Sea.", "Films like The Martian were shot in its red Wadi Rum desert.", "Qasr Amra, one of its desert castles, has 8th-century wall paintings."],m:["It shares the Dead Sea with Israel and Palestine.", "The ancient city of Petra, carved into rose-red cliffs, is here.", "Its Queen Rania is known around the world."],e:["It is a kingdom in the Middle East, east of Israel.", "Its capital is Amman.", "It borders Saudi Arabia, Iraq and Syria."]},
+{c:"Libya",h:["Its Great Man-Made River pipes water from under the Sahara to its cities.", "Leptis Magna, one of the best-preserved Roman cities, is here.", "Its desert town of Ghadames is called \"the pearl of the desert\"."],m:["It has Africa's largest proven oil reserves.", "About 90% of it is desert.", "The ruins of Cyrene, a major ancient Greek city, are here."],e:["Muammar Gaddafi ruled it for 42 years.", "Its capital is Tripoli.", "It lies in North Africa between Egypt and Tunisia."]},
+{c:"Bahamas",h:["Its waters hold Dean's Blue Hole, one of the deepest known underwater sinkholes.", "Pigs live wild on one of its uninhabited islands and swim out to visiting boats.", "Its Andros Island sits beside one of the largest barrier reefs in the world."],m:["Christopher Columbus first landed in the Americas on one of its islands in 1492.", "It is made up of about 700 islands and cays.", "Its flag is aquamarine, gold and black."],e:["It lies just southeast of Florida.", "Its capital is Nassau.", "It is a popular cruise stop, and its dollar is worth the same as the US dollar."]},
+{c:"Eritrea",h:["Its capital is a UNESCO World Heritage Site for its 1930s Italian modernist buildings.", "An old railway here climbs from the coast to a capital about 2,300 m up.", "Its Dahlak Archipelago has over 100 islands in the Red Sea."],m:["It was an Italian colony.", "It became independent from Ethiopia in 1993.", "Its capital is famous for its espresso and café culture."],e:["It lies along the Red Sea coast.", "Its capital is Asmara.", "It borders Sudan, Ethiopia and Djibouti."]},
+{c:"Czechia",h:["The word \"robot\" was first used by one of its writers in 1920.", "The sugar cube was invented here in 1843.", "Soft contact lenses were invented here."],m:["Its people drink more beer per person than anyone else in the world.", "Its capital has an astronomical clock over 600 years old.", "Its Charles Bridge is lined with 30 statues."],e:["It split peacefully from Slovakia in 1993.", "Its capital is Prague.", "It is a landlocked country in central Europe."]},
+{c:"Djibouti",h:["Lake Assal here is the lowest point in Africa.", "It hosts military bases of several countries, including the US, China and France.", "Tall limestone chimneys puff steam around its Lake Abbe."],m:["It used to be called French Somaliland.", "It guards the Bab-el-Mandeb strait at the mouth of the Red Sea.", "Whale sharks gather off its coast every winter."],e:["It borders Eritrea, Ethiopia and Somalia.", "Its capital has the same name as the country.", "French and Arabic are its official languages."]},
+{c:"Paraguay",h:["Its flag has a different emblem on each side.", "It shares the giant Itaipú Dam with Brazil.", "Ruins of its Jesuit missions are a UNESCO World Heritage Site."],m:["Most of its people speak Guaraní as well as Spanish.", "It is one of two landlocked countries in South America.", "People here drink tereré, a cold herbal tea."],e:["It lies between Argentina, Brazil and Bolivia.", "Its capital is Asunción.", "It is landlocked in the middle of South America."]},
+{c:"Austria",h:["The world's oldest zoo still running opened in its capital in 1752.", "Its Hallstatt village is so admired that China built a full-size copy of it.", "The croissant may have started as a crescent-shaped pastry from its capital."],m:["The Sound of Music was set and filmed here.", "Mozart was born here, in Salzburg.", "Its capital hosts a famous New Year's Concert broadcast around the world."],e:["It is a German-speaking, landlocked country in the Alps.", "Its capital is Vienna.", "Arnold Schwarzenegger was born here."]},
+{c:"Jamaica",h:["Ian Fleming wrote the James Bond novels at his house here.", "Its Blue Mountain coffee is among the most expensive in the world.", "Its Port Royal was once called \"the wickedest city on Earth\" because of its pirates."],m:["Its bobsled team famously competed at the 1988 Winter Olympics.", "Sprinter Usain Bolt is from here.", "Jerk chicken comes from here."],e:["Reggae music and Bob Marley come from here.", "Its capital is Kingston.", "It is a Caribbean island just south of Cuba."]},
+{c:"Ivory Coast",h:["It has one of the largest churches in the world, modelled on St. Peter's in Rome.", "Footballer Didier Drogba is from here.", "Chimpanzees in its Taï forest use stones to crack nuts."],m:["It is the world's largest cocoa producer.", "Its official name is in French.", "It is one of the world's top cashew producers."],e:["Its biggest city is Abidjan.", "Its capital is Yamoussoukro.", "It lies on the Gulf of Guinea, just west of Ghana."]},
+{c:"Honduras",h:["It fought a short \"Football War\" with El Salvador in 1969.", "The term \"banana republic\" was first written about it.", "Its Roatán island is famous for diving with whale sharks."],m:["The Maya ruins of Copán are here.", "Its Bay Islands sit on the world's second-largest barrier reef.", "Its currency, the lempira, is named after an Indigenous leader."],e:["It borders Guatemala, El Salvador and Nicaragua.", "Its capital is Tegucigalpa.", "It has a long Caribbean coastline in Central America."]},
+{c:"Uruguay",h:["It hosted and won the first World Cup, in 1930.", "In 2013 it became the first country to fully legalise cannabis.", "Its old town of Colonia del Sacramento is a UNESCO World Heritage Site."],m:["It gets nearly all of its electricity from renewable sources.", "It has more cows than people.", "It is one of the smallest countries in South America."],e:["It lies between Brazil and Argentina.", "Its capital is Montevideo.", "It is on South America's Atlantic coast."]},
+{c:"Armenia",h:["The world's oldest known leather shoe, about 5,500 years old, was found in a cave here.", "Its unique alphabet was invented around the year 405 by a monk named Mesrop Mashtots.", "Its Wings of Tatev is one of the longest cable cars of its kind in the world."],m:["In 301 it became the first country to make Christianity its state religion.", "Mount Ararat, its national symbol, is visible from its capital but sits across the border in Turkey.", "Apricots are its national fruit, and their colour appears on its flag."],e:["It is a landlocked country in the South Caucasus, between Georgia, Azerbaijan, Iran and Turkey.", "Its capital is Yerevan.", "Its flag has three stripes: red, blue and orange."]},
+{c:"Cuba",h:["Its bee hummingbird is the smallest bird in the world.", "A US naval base sits at Guantánamo Bay on its coast.", "It has one of the highest numbers of doctors per person in the world."],m:["It was at the centre of a missile crisis in 1962.", "Fidel Castro led it for nearly 50 years.", "Salsa and mambo music have roots here."],e:["It is famous for cigars and classic 1950s cars.", "Its capital is Havana.", "It is the largest island in the Caribbean."]},
+{c:"Nigeria",h:["The town of Igbo-Ora here is called \"the twin capital of the world\" for its many twins.", "Over 500 languages are spoken here.", "Its giant Zuma Rock appears on its 100 naira banknote."],m:["Its film industry, Nollywood, makes more films than Hollywood.", "Afrobeats stars like Burna Boy and Wizkid come from here.", "Jollof rice is one of its favourite dishes."],e:["It is the most populous country in Africa.", "Its capital is Abuja, and its biggest city is Lagos.", "Its flag has three stripes: green, white and green."]},
+{c:"Palestine",h:["Jericho, one of the oldest continuously inhabited cities in the world, is here.", "Its traditional embroidery, tatreez, is on UNESCO's intangible heritage list.", "Its city of Nablus is known for olive oil soap and a sweet cheese pastry called kunafa."],m:["Bethlehem, traditionally the birthplace of Jesus, is here.", "Olive trees and olive oil are central to its farming and culture.", "Its city of Hebron is famous for glass blowing."],e:["It is made up of the West Bank and the Gaza Strip.", "Its administrative centre is Ramallah.", "It is in the Middle East, next to Israel, Jordan and Egypt."]},
+{c:"Ukraine",h:["The Antonov An-225, once the world's largest plane, was built here.", "Its capital has the deepest metro station in the world.", "Its \"Tunnel of Love\" is a railway line through a tunnel of trees."],m:["The Chernobyl nuclear disaster happened here in 1986.", "It is one of the world's biggest exporters of sunflower oil.", "Borscht, a beetroot soup, is a national dish."],e:["It is the largest country entirely in Europe.", "Its capital is Kyiv.", "It borders Russia, Poland and Belarus."]},
+{c:"Zambia",h:["Lake Kariba, on its border, is the world's largest artificial lake by volume.", "It is one of Africa's biggest copper producers.", "Swimmers can sit in its Devil's Pool at the very edge of a giant waterfall."],m:["It used to be called Northern Rhodesia.", "It shares Victoria Falls with its southern neighbour.", "Its South Luangwa park is famous for walking safaris."],e:["It is a landlocked country in southern Africa.", "Its capital is Lusaka.", "It borders Zimbabwe, Malawi and DR Congo."]},
+{c:"Vanuatu",h:["It has an underwater post office.", "Land diving here, jumping from towers with vines tied to the ankles, inspired bungee jumping.", "Its Champagne Beach is famous for powdery white sand."],m:["Visitors can walk right up to the rim of its active Mount Yasur volcano.", "Its main language is Bislama, a form of pidgin English.", "More than 100 languages are spoken here."],e:["It is a nation of about 80 islands in the South Pacific.", "Its capital is Port Vila.", "It is in the South Pacific."]},
+{c:"Belarus",h:["It shares Białowieża Forest, one of the last old-growth forests in Europe, home to European bison.", "About a quarter of its land was contaminated by fallout from the 1986 Chernobyl disaster.", "Its Mir Castle and Nesvizh Castle are both UNESCO World Heritage Sites."],m:["Its Brest Fortress is a famous World War II memorial.", "Its flag is red and green with a red-and-white folk pattern on the side.", "Painter Marc Chagall was born here."],e:["It is a landlocked country between Poland and Russia.", "Its capital is Minsk.", "It is a former Soviet republic."]},
+{c:"Yemen",h:["Its island of Socotra has umbrella-shaped dragon's blood trees found nowhere else.", "Its mud-brick tower city of Shibam is called the \"Manhattan of the desert\".", "Its ancient Marib Dam was an engineering wonder of the old world."],m:["Mocha coffee is named after one of its port towns.", "The Queen of Sheba is said to have ruled here.", "Men here traditionally wear a curved dagger called a jambiya."],e:["It sits at the southern tip of the Arabian Peninsula.", "Its capital is Sanaa.", "It borders Saudi Arabia and Oman."]},
+{c:"Antigua and Barbuda",h:["A historic naval dockyard here is named after Horatio Nelson, who was based there in the 1780s.", "Cricket legend Viv Richards was born here.", "Its smaller island has one of the largest frigate bird colonies in the Caribbean."],m:["One of its two main islands was almost completely evacuated after Hurricane Irma in 2017.", "It is said to have 365 beaches, one for every day of the year.", "Its Sailing Week is one of the biggest regattas in the Caribbean."],e:["It is a two-island nation in the eastern Caribbean.", "Its capital is St. John's.", "It gained independence from Britain in 1981."]},
+{c:"Venezuela",h:["Lightning strikes almost nightly over its Lake Maracaibo.", "It has the largest proven oil reserves in the world.", "Its Mount Roraima is a giant flat-topped mountain."],m:["Its name means \"little Venice\".", "It has won the Miss Universe pageant seven times.", "Arepas, corn cakes, are its favourite food."],e:["Angel Falls, the tallest waterfall in the world, is here.", "Its capital is Caracas.", "It is on South America's Caribbean coast."]},
+{c:"El Salvador",h:["In 2021 it became the first country to make Bitcoin legal money.", "Its national dish is the pupusa, a stuffed corn tortilla.", "Joya de Cerén, a Maya village preserved under volcanic ash, is here."],m:["It is the only Central American country with no Caribbean coastline.", "It is the smallest country in Central America.", "Its currency is the US dollar."],e:["It borders Guatemala and Honduras.", "Its capital is San Salvador.", "It sits on the Pacific coast of Central America."]},
+{c:"Azerbaijan",h:["It has nearly half of all the mud volcanoes on Earth.", "In 1918 it became one of the first Muslim-majority countries to give women the vote.", "Its capital's walled Old City includes the 12th-century Maiden Tower."],m:["A hillside here has burned for centuries, fed by natural gas leaking from the ground.", "It is nicknamed the Land of Fire.", "It hosted the Eurovision Song Contest in 2012."],e:["It sits on the Caspian Sea in the South Caucasus, and its capital hosts a Formula 1 street race.", "Its capital is Baku.", "It borders Russia, Georgia, Armenia and Iran."]},
+{c:"Vatican City",h:["Its ATMs offer instructions in Latin.", "It is guarded by the Swiss Guard.", "It has its own post office, radio station and stamps."],m:["It is the smallest country in the world.", "The Sistine Chapel, painted by Michelangelo, is here.", "Its museums hold one of the greatest art collections in the world."],e:["St. Peter's Basilica is here.", "It is the home of the Pope and is surrounded by Rome.", "It is the headquarters of the Catholic Church."]},
+{c:"Bangladesh",h:["February 21 is International Mother Language Day because of its 1952 language movement.", "Its Cox's Bazar is often called the longest natural sea beach in the world.", "Its colourful rickshaw art was added to UNESCO's heritage list in 2023."],m:["It shares the Sundarbans, the world's largest mangrove forest, home to Bengal tigers.", "It is one of the most densely populated countries on Earth.", "Its national flower is the water lily."],e:["It won independence from Pakistan in 1971.", "Its capital is Dhaka.", "It is almost completely surrounded by India."]},
+{c:"Madagascar",h:["It grows most of the world's vanilla.", "An avenue of giant baobab trees is one of its most famous sights.", "Its Tsingy are forests of razor-sharp limestone spikes."],m:["It is the fourth-largest island in the world.", "About 90% of its wildlife lives nowhere else.", "About half of the world's chameleon species live here."],e:["Lemurs live in the wild only here.", "It lies off Africa's southeast coast, and its capital is Antananarivo.", "French and Malagasy are its official languages."]},
+{c:"Saint Vincent and the Grenadines",h:["Captain Bligh brought breadfruit trees here from Tahiti in 1793.", "Celebrities vacation on its private island of Mustique.", "The Tobago Cays here are protected coral islets with sea turtles."],m:["Its La Soufrière volcano erupted in 2021.", "Parts of Pirates of the Caribbean were filmed here.", "It became independent from Britain in 1979."],e:["It is a chain of 32 Caribbean islands.", "Its capital is Kingstown.", "It is in the southern Caribbean."]},
+{c:"Chile",h:["It produces about a quarter of the world's copper.", "Easter Island and its giant stone heads belong to it.", "Its huge telescopes in the Atacama make it a world centre for astronomy."],m:["Its Atacama Desert is one of the driest places on Earth.", "It is the longest north-to-south country in the world.", "Poet Pablo Neruda was from here."],e:["The Andes run along its whole eastern border.", "Its capital is Santiago.", "It is a long, thin country on South America's Pacific coast."]},
+{c:"Benin",h:["Vodun, or voodoo, is officially recognised here, with a national holiday every January 10.", "Its old kingdom of Dahomey had a famous all-female army.", "The Royal Palaces of Abomey here are a UNESCO World Heritage Site."],m:["Ganvié, a village built on stilts in a lake, is home to about 20,000 people.", "It used to be called Dahomey.", "Its Pendjari park is one of West Africa's last strongholds for lions."],e:["It is a narrow country in West Africa between Togo and Nigeria.", "Its official capital is Porto-Novo, but its biggest city is Cotonou.", "French is its official language."]},
+{c:"DR Congo",h:["It produces about 70% of the world's cobalt, used in phone and car batteries.", "It is the only country where bonobos live in the wild.", "Its Nyiragongo volcano holds one of the largest lava lakes in the world."],m:["Its great river is the deepest in the world, over 220 m in places.", "It used to be called Zaire.", "Its rainforest is the second-largest on Earth after the Amazon."],e:["It is the second-largest country in Africa.", "Its capital is Kinshasa.", "Its capital faces Brazzaville across a wide river."]},
+{c:"Slovakia",h:["It has one of the highest numbers of castles per person in the world.", "Its capital is the only one in the world that borders two other countries.", "Spiš Castle here is one of the largest castle sites in central Europe."],m:["Its Ochtinská Cave is one of only a few aragonite caves in the world.", "The High Tatras are its tallest mountains.", "It uses the euro."],e:["It split peacefully from the Czech Republic in 1993.", "Its capital is Bratislava.", "It borders Austria, Hungary, Poland and Ukraine."]},
+{c:"Zimbabwe",h:["It once printed a 100 trillion dollar banknote.", "It is named after a medieval stone city whose ruins still stand.", "Its Hwange park has one of Africa's largest elephant herds."],m:["It used to be called Rhodesia.", "It shares Victoria Falls with Zambia.", "It shares Lake Kariba with Zambia."],e:["It is a landlocked country in southern Africa.", "Its capital is Harare.", "It borders South Africa, Zambia and Mozambique."]},
+{c:"Cameroon",h:["In 1986 its Lake Nyos released a deadly cloud of carbon dioxide.", "It is nicknamed \"Africa in miniature\" for its huge variety of landscapes.", "The goliath frog, the largest frog in the world, lives in its rivers."],m:["Its football team, the Indomitable Lions, reached the World Cup quarter-finals in 1990.", "Both French and English are its official languages.", "Footballer Samuel Eto'o is from here."],e:["It sits where West Africa meets Central Africa, on the Gulf of Guinea.", "Its capital is Yaoundé.", "It borders Nigeria, Chad and the Central African Republic."]},
+{c:"Bahrain",h:["A lone tree has survived for about 400 years in its desert, far from any obvious water.", "Its name means \"two seas\" in Arabic.", "An ancient hilltop fort here stands on a site lived on for over 4,000 years."],m:["It is connected to Saudi Arabia by a 25 km causeway.", "It hosts a Formula 1 Grand Prix in the desert.", "It was once famous for natural pearl diving."],e:["It is a small island kingdom in the Persian Gulf.", "Its capital is Manama.", "It is the smallest country in the Middle East."]},
+{c:"Ethiopia",h:["Its calendar has 13 months and runs about seven years behind the usual one.", "The 3.2-million-year-old fossil \"Lucy\" was found here.", "Churches in its town of Lalibela are carved out of solid rock."],m:["Coffee is believed to have first come from here.", "It was never colonised, apart from a short Italian occupation.", "Injera, a spongy flatbread, is eaten with almost every meal."],e:["Its capital hosts the headquarters of the African Union.", "Its capital is Addis Ababa.", "Its runners, like Haile Gebrselassie, are famous long-distance champions."]},
+{c:"Netherlands",h:["About a quarter of its land lies below sea level.", "Its royal family's colour, orange, is why its football fans wear orange.", "Its Delta Works is one of the largest flood defence systems in the world."],m:["It has more bicycles than people.", "It is famous for windmills, tulips and wooden clogs.", "Painters Rembrandt and Van Gogh were from here."],e:["Its government sits in The Hague, but its capital is elsewhere.", "Its capital is Amsterdam.", "It is often called Holland."]},
+{c:"Maldives",h:["In 2009 its cabinet held a meeting underwater to warn about rising seas.", "It is the lowest-lying country in the world, about 1.5 m above sea level on average.", "Some of its beaches glow blue at night from tiny plankton."],m:["It is made up of about 1,200 islands in 26 atolls.", "It is famous for luxury overwater bungalows.", "Islam is the religion of all its citizens."],e:["It lies in the Indian Ocean, southwest of India and Sri Lanka.", "Its capital is Malé.", "Its islands are very flat and very low."]},
+{c:"Dominican Republic",h:["The oldest cathedral in the Americas stands in its capital.", "It has the highest peak in the Caribbean, Pico Duarte.", "Christopher Columbus's son built a palace in its capital."],m:["Merengue and bachata music were born here.", "More Major League Baseball players come from here than from any country except the US.", "Its Punta Cana is a famous beach resort area."],e:["It shares the island of Hispaniola with Haiti.", "Its capital is Santo Domingo.", "It is the second-largest Caribbean country by area."]},
+{c:"Dominica",h:["It has a lake of boiling water.", "It is home to the Kalinago, the last remaining Carib people in the eastern Caribbean.", "Its national dish was once \"mountain chicken\", which is actually a giant frog."],m:["Its flag shows a sisserou parrot.", "It is nicknamed the \"Nature Island\" of the Caribbean.", "Its Trafalgar Falls are twin waterfalls in the rainforest."],e:["It is a mountainous island between Guadeloupe and Martinique.", "Its capital is Roseau.", "English is its official language, and it became independent from Britain in 1978."]},
+{c:"Niger",h:["A lone acacia called the Tree of Ténéré was once the most isolated tree on Earth, until a truck hit it in 1973.", "It has one of the highest birth rates in the world.", "The mud-brick minaret of its Agadez mosque is about 27 m tall."],m:["It is one of the world's major uranium producers.", "It is named after the river that flows through its southwest.", "It shares W National Park with Benin and Burkina Faso."],e:["It is the largest country in West Africa.", "Its capital is Niamey.", "It is a landlocked country in West Africa."]},
+{c:"Nauru",h:["Phosphate mining stripped away most of the land on this island.", "It has one of the highest obesity rates in the world.", "It has only one main road, about 19 km long, running around the whole island."],m:["It has no official capital city.", "It is the smallest republic in the world.", "It once had one of the highest incomes per person in the world."],e:["It is a single small island in the Pacific Ocean.", "Its government offices are in the district of Yaren.", "It is one of the smallest countries in the world."]},
+{c:"Tuvalu",h:["It earns a lot of money from its internet domain, .tv.", "Its highest point is only about 4.6 m above sea level.", "Its airstrip doubles as a playground and sports field when no planes are landing."],m:["It is the fourth-smallest country in the world.", "It is made up of nine small islands.", "In 2021 one of its ministers gave a climate speech standing knee-deep in the sea."],e:["It is a Polynesian nation in the Pacific, north of Fiji.", "Its capital is Funafuti.", "It is in the South Pacific."]},
+{c:"Turkmenistan",h:["A gas crater nicknamed the \"Door to Hell\" has been burning here since 1971.", "Its capital has more white marble buildings than any other city.", "Its ancient city of Merv was once one of the largest cities in the world."],m:["Its golden Akhal-Teke horses are a national symbol.", "The Karakum Desert covers about 70% of it.", "It is one of the most closed-off countries in the world."],e:["It is a former Soviet republic on the Caspian Sea.", "Its capital is Ashgabat.", "It borders Iran, Afghanistan and Uzbekistan."]},
+{c:"Tonga",h:["It is the only Pacific island nation that was never fully colonised.", "A huge underwater volcanic eruption here in 2022 sent shockwaves around the globe.", "Its Haʻamonga ʻa Maui is an ancient stone gateway made of three huge slabs."],m:["Its oiled, shirtless flag-bearer became famous at the 2016 Olympics.", "It is a Polynesian kingdom of about 170 islands.", "Humpback whales breed in its warm waters."],e:["It lies in the South Pacific, east of Fiji.", "Its capital is Nukuʻalofa.", "It is the only kingdom left in the Pacific."]},
+{c:"Mauritius",h:["Sand flowing off its coast creates the illusion of an underwater waterfall.", "Its Seven Coloured Earths are sand dunes in seven different colours.", "Its 1847 \"Blue Penny\" stamps are among the rarest stamps in the world."],m:["It is the only African country where Hinduism is the largest religion.", "It was the only home of the dodo.", "Its Le Morne mountain is a UNESCO World Heritage Site."],e:["It is an island in the Indian Ocean, east of Madagascar.", "Its capital is Port Louis.", "English and French are both widely used here."]},
+{c:"Papua New Guinea",h:["More than 800 languages are spoken here, more than in any other country.", "Rugby league is its national sport.", "Some of its birds, like the hooded pitohui, have poisonous feathers."],m:["Its flag shows a bird of paradise.", "It shares the island of New Guinea with Indonesia.", "It has some of the last unexplored rainforests on Earth."],e:["It lies just north of Australia.", "Its capital is Port Moresby.", "It shares a land border with Indonesia."]},
+{c:"Tajikistan",h:["Its Fedchenko Glacier is the longest glacier outside the polar regions.", "About 93% of it is mountains.", "Its Iskanderkul lake is named after Alexander the Great."],m:["The Pamir Highway, one of the highest roads in the world, runs through it.", "Its language is a form of Persian.", "Its Lake Sarez was formed by a giant landslide during a 1911 earthquake."],e:["It is a former Soviet republic bordering Afghanistan and China.", "Its capital is Dushanbe.", "It is in Central Asia."]},
+{c:"Panama",h:["Because of its shape, you can watch the sun rise over the Pacific here.", "The Darién Gap, a roadless jungle, breaks the Pan-American Highway here.", "The Guna people govern its San Blas islands."],m:["It uses the US dollar alongside its own currency, the balboa.", "It connects Central America to South America.", "Its canal lets ships avoid sailing all the way around South America."],e:["Its famous canal opened in 1914.", "Its capital is Panama City.", "It borders Costa Rica and Colombia."]},
+{c:"Denmark",h:["Its flag is thought to be the oldest national flag still in use.", "Greenland is part of its kingdom.", "Its people are regularly ranked among the happiest in the world."],m:["LEGO was invented here.", "Fairy-tale writer Hans Christian Andersen was from here.", "\"Hygge\", a word for cosy contentment, comes from its language."],e:["A famous Little Mermaid statue sits in its capital's harbour.", "Its capital is Copenhagen.", "It is made up of a peninsula and hundreds of islands just north of Germany."]},
+{c:"Congo",h:["Its Odzala-Kokoua park is a stronghold of western lowland gorillas.", "It was once part of French Equatorial Africa.", "Its Lésio-Louna reserve helps return orphaned gorillas to the wild."],m:["Its capital and its neighbour's capital face each other across a river, closer than almost any other pair.", "It straddles the equator, and French is its official language.", "It helped create soukous dance music together with its neighbour."],e:["It shares a river and almost the same name with its much larger neighbour.", "Its capital is Brazzaville.", "It borders Gabon, Cameroon and the Central African Republic."]},
+{c:"North Macedonia",h:["Its Lake Ohrid is one of the oldest lakes in Europe.", "Its flag shows a yellow sun with eight rays on a red background.", "Its Matka Canyon hides deep underwater caves."],m:["Mother Teresa was born in its capital.", "It changed its name in 2019 to settle a long dispute with Greece.", "It was part of Yugoslavia until 1991."],e:["It is a landlocked Balkan country just north of Greece.", "Its capital is Skopje.", "It borders Serbia, Kosovo, Albania, Greece and Bulgaria."]},
+{c:"Guatemala",h:["More than 20 Mayan languages are spoken here.", "Its Lake Atitlán is ringed by three volcanoes.", "Visitors can hike its often-erupting Pacaya volcano."],m:["The ancient Maya city of Tikal is here.", "It is the most populous country in Central America.", "Its town of Antigua was once a Spanish colonial capital."],e:["It borders Mexico and Belize.", "Its capital is Guatemala City.", "Its currency is named after the quetzal, a colourful bird."]},
+{c:"Germany",h:["It has well over 1,000 kinds of sausage.", "Johannes Gutenberg made Europe's first books printed with movable type here.", "Karl Benz built the first true car here in 1885."],m:["Many stretches of its highways have no speed limit.", "Oktoberfest is held every year in its city of Munich.", "It has more than 20,000 castles."],e:["A wall split its capital in two until 1989.", "Its capital is Berlin.", "It has the largest population in the European Union."]},
+{c:"Latvia",h:["Its capital claims the first decorated Christmas tree, in 1510.", "Jacob Davis, co-inventor of riveted blue jeans, was born in its capital.", "Its Song and Dance Festival is on UNESCO's heritage list."],m:["More than half of it is covered in forest.", "It is the middle one of the three Baltic states.", "Its capital is famous for its Art Nouveau buildings."],e:["Its capital is the largest city in the Baltic states.", "Its capital is Riga.", "It borders Estonia and Lithuania."]},
+{c:"Philippines",h:["Its Chocolate Hills turn brown in the dry season.", "Basketball is its most popular sport.", "Its Banaue rice terraces were carved into mountains about 2,000 years ago."],m:["Boxing legend Manny Pacquiao is from here.", "It was named after King Philip II of Spain.", "Its colourful jeepneys are used as shared buses."],e:["It is made up of more than 7,600 islands.", "Its capital is Manila.", "It is an island nation in Southeast Asia."]},
+{c:"Kazakhstan",h:["Wild apples are thought to have first grown in its mountains.", "The first human spaceflight launched from its Baikonur Cosmodrome in 1961.", "Its Charyn Canyon is often compared to the Grand Canyon."],m:["It is the largest landlocked country in the world.", "Its capital has changed names several times since 1997.", "Its biggest city, Almaty, was its capital until 1997."],e:["It is a former Soviet republic in Central Asia.", "Its capital is Astana.", "It is the ninth-largest country in the world."]},
+{c:"Ecuador",h:["In 2008 it became the first country to give nature legal rights in its constitution.", "The top of its Mount Chimborazo is the farthest point from the centre of the Earth.", "Its Cotopaxi is one of the highest active volcanoes in the world."],m:["It uses the US dollar as its currency.", "The Galápagos Islands belong to it.", "The so-called \"Panama hat\" is actually made here."],e:["Its name is the Spanish word for the line that runs through it.", "Its capital is Quito.", "It borders Colombia and Peru."]},
+{c:"Grenada",h:["It has an underwater sculpture park off its coast.", "The United States invaded it in 1983.", "Its Grand Etang Lake sits in the crater of an old volcano."],m:["It is nicknamed the Spice Isle.", "Its flag shows a nutmeg.", "Its Grand Anse Beach is about 3 km of white sand."],e:["It is the southernmost of the Windward Islands, just north of Trinidad.", "Its capital is St. George's.", "It is a small island nation in the Caribbean."]},
+{c:"United Kingdom",h:["It has no single written constitution.", "It is made up of four countries.", "The prime meridian, the line of 0° longitude, runs through Greenwich here."],m:["Its monarch traditionally doesn't need a passport to travel.", "William Shakespeare and the Beatles came from here.", "The modern rules of football were written here."],e:["Big Ben stands in its capital.", "Its capital is London.", "It is an island nation off northwest Europe."]},
+{c:"Slovenia",h:["Its Postojna Cave is home to the olm, a blind salamander nicknamed the \"baby dragon\".", "Former US First Lady Melania Trump was born here.", "Lipizzaner horses get their name from its village of Lipica."],m:["More than half of it is covered by forest.", "Lake Bled, with a church on a tiny island, is its most famous sight.", "Its coastline is only about 47 km long."],e:["It borders Italy, Austria, Hungary and Croatia.", "Its capital is Ljubljana.", "It was part of Yugoslavia until 1991."]},
+{c:"South Korea",h:["Until 2023, people here officially counted everyone as one year old at birth.", "Its alphabet, Hangul, was created by a king in 1443.", "Women free-divers called haenyeo harvest seafood off its Jeju Island."],m:["Samsung and Hyundai are based here.", "K-pop groups like BTS come from here.", "Kimchi is eaten with almost every meal."],e:["A heavily guarded zone separates it from its northern neighbour.", "Its capital is Seoul.", "It hosted the 1988 Summer Olympics."]},
+{c:"Angola",h:["The giant sable antelope, its national symbol, lives nowhere else on Earth.", "Its Kalandula Falls are among the largest waterfalls in Africa by volume.", "The strange Welwitschia plant, which can live over 1,000 years, grows in its southern desert."],m:["It was a Portuguese colony until 1975 and then went through a long civil war.", "It is one of Africa's biggest oil producers.", "The kizomba dance style began here."],e:["Portuguese is its official language, and it lies on Africa's southwest coast.", "Its capital is Luanda.", "It borders Namibia, Zambia and DR Congo."]},
+{c:"Albania",h:["Nodding the head here traditionally means \"no\", and shaking it means \"yes\".", "Its communist government built over 170,000 concrete bunkers across the country.", "Its Butrint ruins hold layers of Greek, Roman and Venetian history."],m:["Its main airport is named after Mother Teresa, who was ethnically from here.", "Its flag shows a black double-headed eagle on a red background.", "Its national hero, Skanderbeg, held off the Ottoman Empire for about 25 years."],e:["It sits on the Adriatic and Ionian Seas, across the water from the heel of Italy.", "Its capital is Tirana.", "It is a Balkan country just north of Greece."]},
+{c:"Comoros",h:["The coelacanth, a fish thought extinct for millions of years, was found living in its waters.", "It is one of the world's top producers of ylang-ylang, a flower used in perfume.", "Its Mount Karthala is one of the largest active volcanoes in the world."],m:["It has had around 20 coups or coup attempts since independence in 1975.", "Its official languages are Comorian, French and Arabic.", "It is a member of the Arab League."],e:["It is an island nation in the Mozambique Channel, northwest of Madagascar.", "Its capital is Moroni.", "It is made up of three main islands."]},
+{c:"Croatia",h:["The necktie comes from scarves worn by its soldiers in the 1600s.", "The Dalmatian dog breed is named after one of its regions.", "An early parachute design was drawn by one of its inventors, Faust Vrančić."],m:["Inventor Nikola Tesla was born here.", "Its team reached the 2018 World Cup final.", "Its Plitvice Lakes are a chain of turquoise lakes linked by waterfalls."],e:["Game of Thrones was filmed in its walled city of Dubrovnik.", "Its capital is Zagreb.", "It has a long coastline on the Adriatic Sea."]},
+{c:"Thailand",h:["The full ceremonial name of its capital is one of the longest place names in the world.", "It is the only Southeast Asian country never colonised by a European power.", "Its Songkran new year turns into a giant nationwide water fight."],m:["Its national sport is a kickboxing martial art.", "Spicy dishes like tom yum and green curry come from here.", "Its island of Phuket is a famous beach destination."],e:["It used to be called Siam.", "Its capital is Bangkok.", "Its capital is full of temples and floating markets."]},
+{c:"France",h:["It has more time zones than any other country, thanks to its overseas territories.", "In 2016 it became the first country to ban supermarkets from throwing away unsold food.", "The first photograph was taken here in the 1820s."],m:["It is the most visited country in the world.", "Its national motto is \"Liberty, Equality, Fraternity\".", "It makes around 1,000 kinds of cheese."],e:["The Louvre, the world's most visited museum, is here.", "The Eiffel Tower is in its capital, Paris.", "It borders Spain, Germany, Italy and Belgium."]},
+{c:"South Africa",h:["It has three capital cities.", "It has 12 official languages, including sign language.", "Its Cradle of Humankind has some of the world's richest early human fossil sites."],m:["The world's first human heart transplant was done here in 1967.", "Nelson Mandela became its first Black president in 1994.", "It hosted the 2010 football World Cup."],e:["Table Mountain looms over its city of Cape Town.", "Its biggest city is Johannesburg.", "It sits at the southern tip of Africa."]},
+{c:"Mauritania",h:["Its Richat Structure, the \"Eye of the Sahara\", is a giant ring visible from space.", "Its iron ore train is one of the longest and heaviest in the world.", "Its old desert town of Chinguetti has ancient family libraries."],m:["In 1981 it became the last country in the world to formally abolish slavery.", "Most of it is covered by the Sahara Desert.", "Its Banc d'Arguin park is a huge bird sanctuary."],e:["It is on the Atlantic coast of northwest Africa.", "Its capital is Nouakchott.", "It borders Western Sahara, Algeria, Mali and Senegal."]},
+{c:"Uzbekistan",h:["It is one of only two doubly landlocked countries.", "The Aral Sea on its border has shrunk to a small fraction of its old size.", "Its Registan square is framed by three huge tiled madrasas."],m:["Bukhara and Khiva are ancient Silk Road cities here.", "Its city of Samarkand is famous for blue-tiled mosques.", "Plov, a rice pilaf, is its national dish."],e:["It is a former Soviet republic in Central Asia.", "Its capital is Tashkent.", "It borders Kazakhstan and Afghanistan."]},
+{c:"Kyrgyzstan",h:["Its national epic, Manas, is one of the longest poems ever composed.", "Its huge mountain lake, Issyk-Kul, never freezes.", "It hosts the World Nomad Games."],m:["Its flag shows the top of a yurt inside a sun.", "About 90% of it is mountains.", "Summer yurt camps surround its Song-Kul lake."],e:["It is a former Soviet republic in Central Asia, bordering China.", "Its capital is Bishkek.", "It is a landlocked country high in the Tian Shan mountains."]},
+{c:"Indonesia",h:["It has more than 17,000 islands.", "It has the largest Muslim population of any country.", "Its Lake Toba fills the crater of an ancient supervolcano."],m:["Komodo dragons live in the wild only here.", "It is the fourth most populous country in the world.", "Borobudur here is the largest Buddhist temple in the world."],e:["Bali is one of its islands.", "Its capital is Jakarta, though it is building a new one on Borneo.", "It lies in Southeast Asia, between the Indian and Pacific Oceans."]},
+{c:"Cyprus",h:["Legend says the goddess Aphrodite was born from the sea here.", "Its flag shows the outline of the island itself.", "Halloumi cheese comes from here."],m:["It has been divided since 1974, with a UN buffer zone running through its capital.", "It is an island in the eastern Mediterranean, south of Turkey.", "It became independent from Britain in 1960."],e:["It joined the European Union in 2004 and uses the euro.", "Its capital is Nicosia.", "It is the third-largest island in the Mediterranean."]},
+{c:"Mozambique",h:["Its Cahora Bassa dam is one of the largest in Africa.", "Dugongs, rare sea mammals, live around its Bazaruto islands.", "Its Gorongosa park has made a famous wildlife comeback."],m:["Its flag shows an AK-47 rifle.", "Portuguese is its official language.", "It was a Portuguese colony until 1975."],e:["It has a long Indian Ocean coastline in southeast Africa.", "Its capital is Maputo.", "It borders South Africa, Tanzania and Zimbabwe."]},
+{c:"Eswatini",h:["It is one of the world's last absolute monarchies.", "Its Umhlanga Reed Dance festival draws tens of thousands of people.", "Ngwenya Mine here may be the oldest known mine in the world."],m:["It was called Swaziland until 2018.", "It borders Mozambique.", "Its Hlane park protects rhinos and elephants."],e:["It is landlocked and almost surrounded by South Africa.", "Its capitals are Mbabane and Lobamba.", "Its flag shows a shield and two spears."]},
+{c:"Iran",h:["It produces about 90% of the world's saffron.", "Its new year, Nowruz, is celebrated on the first day of spring.", "Its city of Isfahan has one of the largest city squares in the world."],m:["The ruins of Persepolis, an ancient royal city, are here.", "It borders both the Caspian Sea and the Persian Gulf.", "Its handwoven carpets are prized around the world."],e:["It was known as Persia until 1935.", "Its capital is Tehran.", "It borders Iraq, Turkey, Afghanistan and Pakistan."]},
+{c:"China",h:["It uses a single time zone even though it is wide enough for five.", "Paper, printing, gunpowder and the compass were all invented here.", "Its Three Gorges Dam is the largest power station in the world."],m:["Giant pandas live in the wild only here.", "It has the world's longest wall, built over many centuries.", "Tea was first drunk here thousands of years ago."],e:["It has the second-largest population in the world.", "Its capital is Beijing.", "Its biggest city is Shanghai."]},
+{c:"Hungary",h:["It has the largest swimmable thermal lake in the world, Lake Hévíz.", "The inventor of the ballpoint pen, László Bíró, was born here.", "Lake Balaton here is the largest lake in central Europe."],m:["The Rubik's Cube was invented here.", "Paprika is its signature spice, used in goulash.", "Its capital has the oldest metro line in continental Europe."],e:["The Danube splits its capital into two halves, Buda and Pest.", "Its capital is Budapest.", "It is a landlocked country in central Europe."]},
+{c:"Nepal",h:["Its calendar is about 57 years ahead of the usual one.", "Its flag is the only national flag that isn't a rectangle.", "One-horned rhinos live in its Chitwan National Park."],m:["Lumbini, the birthplace of the Buddha, is here.", "Eight of the world's ten tallest mountains are here.", "A young girl is worshipped here as a living goddess called the Kumari."],e:["Mount Everest sits on its border with China.", "Its capital is Kathmandu.", "It sits between India and China."]},
+{c:"South Sudan",h:["One of the world's largest land animal migrations, of antelope, happens here.", "The Sudd, one of the world's largest wetlands, is here.", "Its Dinka people are among the tallest in the world."],m:["The White Nile flows through it.", "It became the world's newest country in 2011.", "English is its official language."],e:["It is landlocked and borders Ethiopia, Kenya and Uganda.", "Its capital is Juba.", "It is a landlocked country in east-central Africa."]},
+{c:"Lesotho",h:["It has one of Africa's few ski resorts.", "Its flag shows a traditional Basotho hat.", "Its Maletsunyane Falls drop about 190 m in a single plunge."],m:["It is the only country entirely above 1,000 m in elevation.", "It is nicknamed \"the Kingdom in the Sky\".", "Many people in its mountains still get around on horseback."],e:["It is completely surrounded by South Africa.", "Its capital is Maseru.", "Its official languages are Sesotho and English."]},
+{c:"Georgia",h:["Wine may have first been made here, about 8,000 years ago.", "The oldest human fossils found outside Africa, about 1.8 million years old, were dug up at Dmanisi here.", "Vardzia, a cave monastery carved into a cliff, is here."],m:["It has its own unique alphabet with 33 letters.", "Joseph Stalin was born here.", "Its supra feasts are led by a toastmaster called a tamada."],e:["It shares its name with a US state.", "Its capital is Tbilisi.", "It sits in the Caucasus Mountains on the Black Sea."]},
+{c:"Sudan",h:["It has more ancient pyramids than Egypt.", "The Blue Nile and White Nile meet in its capital.", "Its steep, narrow pyramids at Meroë are over 2,000 years old."],m:["It was the largest country in Africa until 2011.", "The ancient kingdom of Nubia was here.", "Its Red Sea coast has rich coral reefs."],e:["It sits on the Red Sea, just south of Egypt.", "Its capital is Khartoum.", "It borders Egypt, Chad and Ethiopia."]},
+{c:"Syria",h:["Ugarit, where one of the earliest alphabets was found, is here.", "The crusader castle Krak des Chevaliers is here.", "Giant wooden waterwheels called norias still stand in its city of Hama."],m:["The ancient ruins of Palmyra stand in its desert.", "Its city of Aleppo is one of the oldest continuously inhabited cities in the world.", "The old covered souks of Aleppo were among the largest markets in the world."],e:["It borders Turkey, Iraq, Jordan, Lebanon and the Mediterranean.", "Its capital is Damascus.", "It is in the Middle East."]},
+{c:"Belgium",h:["A priest from here, Georges Lemaître, first proposed the idea that became the Big Bang theory.", "The saxophone was invented by a man from here, Adolphe Sax.", "Most of the world's rough diamonds pass through its city of Antwerp."],m:["It has three official languages: Dutch, French and German.", "It is famous for chocolate, waffles and fries.", "Tintin and the Smurfs were created here."],e:["Its capital is home to the headquarters of the European Union and NATO.", "Its capital is Brussels.", "It borders France, the Netherlands, Germany and Luxembourg."]},
+{c:"Rwanda",h:["It banned plastic bags in 2008.", "Its parliament has the highest share of women of any in the world.", "A canopy walkway hangs above the trees in its Nyungwe Forest."],m:["On one Saturday each month, people do community clean-up work called Umuganda.", "Mountain gorillas live in its volcano forests.", "It remembers the 1994 genocide every April."],e:["It is nicknamed \"the Land of a Thousand Hills\".", "Its capital is Kigali.", "It is a small, landlocked country in East Africa."]},
+{c:"Palau",h:["Visitors must sign an eco-pledge stamped into their passports.", "In 2009 it created the world's first shark sanctuary.", "Its Rock Islands are shaped like green mushrooms rising from the sea."],m:["Its Jellyfish Lake is full of jellyfish with very weak stings that people can swim with.", "It uses the US dollar.", "It was run by Japan and then by the United States before independence in 1994."],e:["It is a group of islands in the western Pacific, east of the Philippines.", "Its capital is Ngerulmud.", "It is a small island nation in the Pacific."]},
+{c:"Bhutan",h:["Only a small number of specially trained pilots are allowed to land at its Paro Airport.", "It absorbs more carbon dioxide than it emits.", "Archery is its national sport."],m:["It measures success with Gross National Happiness.", "Its flag shows a white dragon.", "Television was only allowed here in 1999."],e:["It is a Himalayan kingdom between India and China, home to the Tiger's Nest monastery.", "Its capital is Thimphu.", "Its people often wear traditional dress called the gho and the kira."]},
+{c:"Ghana",h:["Its Lake Volta is one of the largest artificial lakes in the world.", "Former UN Secretary-General Kofi Annan was from here.", "Its Cape Coast Castle was once a major slave-trading fort."],m:["It is one of the world's biggest cocoa producers.", "In 1957 it became the first sub-Saharan African colony to gain independence.", "Kente cloth comes from here."],e:["It used to be called the Gold Coast.", "Its capital is Accra.", "Its flag has a black star in the middle."]},
+{c:"Finland",h:["It has the most heavy metal bands per person of any country.", "It has about 188,000 lakes.", "Linux, the computer operating system, was created by a student from here."],m:["It has around three million saunas, more than one for every two people.", "Nokia and Angry Birds come from here.", "Its \"everyman's right\" lets anyone pick berries in any forest."],e:["Santa Claus \"lives\" in its Lapland town of Rovaniemi.", "Its capital is Helsinki.", "It borders Sweden, Norway and Russia."]},
+{c:"Serbia",h:["It is one of the world's biggest raspberry producers.", "The word \"vampire\" may have spread into English from its language.", "Its Devil's Town has strange stone towers topped with rocks."],m:["Its capital sits where the Sava River meets the Danube.", "Tennis star Novak Djokovic is from here.", "Its EXIT music festival is held inside an old fortress."],e:["It was the largest part of the former Yugoslavia.", "Its capital is Belgrade.", "It is a landlocked country in the Balkans."]},
+{c:"Sri Lanka",h:["In 1960 it elected the world's first female prime minister.", "Its Sigiriya rock fortress sits on top of a 180 m pillar of rock.", "Its Temple of the Tooth in Kandy holds a tooth said to be the Buddha's."],m:["It is one of the world's biggest tea exporters.", "It is a teardrop-shaped island.", "Its Adam's Peak has a \"footprint\" sacred to several religions."],e:["It lies just off the southern tip of India.", "It used to be called Ceylon, and its biggest city is Colombo.", "Its cricket team won the 1996 World Cup."]},
+{c:"Barbados",h:["George Washington visited here in 1751, his only trip outside mainland North America.", "It is home to one of the oldest rum distilleries in the world, dating to 1703.", "The grapefruit first appeared here as a natural cross between two citrus fruits."],m:["It became a republic in 2021, removing the British monarch as head of state.", "Singer Rihanna was born here.", "Its Crop Over festival celebrates the end of the sugar cane harvest."],e:["It is the easternmost island in the Caribbean.", "Its capital is Bridgetown.", "Its national dish is cou-cou and flying fish."]},
+{c:"Lebanon",h:["It officially recognises 18 religious groups.", "Its city of Byblos is one of the oldest continuously inhabited cities in the world.", "Baalbek here has some of the largest Roman temples ever built."],m:["The ancient Phoenicians, who spread an early alphabet, came from here.", "Its flag shows a green cedar tree.", "Hummus and tabbouleh are classic dishes here."],e:["It sits on the Mediterranean between Syria and Israel.", "Its capital is Beirut.", "It is one of the smallest countries in the Middle East."]},
+{c:"Portugal",h:["Its capital has the oldest bookshop still operating in the world, opened in 1732.", "Its alliance with England, dating from 1373, is the oldest still in force.", "The Azores and Madeira islands in the Atlantic belong to it."],m:["It produces about half of the world's cork.", "Explorer Vasco da Gama sailed from here to India in 1497.", "Pastel de nata custard tarts come from here."],e:["Footballer Cristiano Ronaldo is from here.", "Its capital is Lisbon.", "It sits on the Iberian Peninsula, west of Spain."]},
+{c:"Lithuania",h:["By one calculation, the geographic centre of Europe is here.", "Its language is one of the oldest surviving Indo-European languages.", "Its Hill of Crosses holds over 100,000 crosses."],m:["Basketball is close to a national religion here.", "In 1990 it became the first Soviet republic to declare independence.", "Its Curonian Spit is a narrow peninsula of giant sand dunes."],e:["It is the southernmost of the three Baltic states.", "Its capital is Vilnius.", "It borders Latvia, Belarus and Poland."]},
+{c:"Senegal",h:["Its Lake Retba, also called the Pink Lake, gets its colour from algae.", "Gorée Island here is a memorial to the Atlantic slave trade.", "Its Great Mosque of Touba is one of the largest mosques in Africa."],m:["The Dakar Rally was named after its capital, where the race used to finish.", "It has the westernmost point of mainland Africa.", "Its African Renaissance Monument is taller than the Statue of Liberty."],e:["It is a French-speaking country that wraps around the Gambia.", "Its capital is Dakar.", "Its football team won the Africa Cup of Nations in 2022."]},
+{c:"Mongolia",h:["The first scientifically recognised dinosaur eggs were found in its Gobi Desert in the 1920s.", "It is the least densely populated country in the world.", "Eagle hunters still train golden eagles in its far west."],m:["Many of its people still live as nomads in round tents called gers.", "Genghis Khan founded his empire here.", "Its Naadam festival features wrestling, archery and horse racing."],e:["It is landlocked between Russia and China.", "Its capital is Ulaanbaatar.", "It is landlocked, with the Gobi Desert in the south."]},
+{c:"Belize",h:["The world's first jaguar reserve was created here.", "It is the only country in Central America where English is the official language.", "Caracol, a huge Maya city, lies hidden in its jungle."],m:["Its Great Blue Hole is a giant round underwater sinkhole.", "It has the second-longest barrier reef in the world.", "It used to be called British Honduras."],e:["It borders Mexico and Guatemala on the Caribbean coast.", "Its capital is Belmopan.", "It is the least densely populated country in Central America."]},
+{c:"Marshall Islands",h:["Its people navigated the ocean using charts made from sticks and shells.", "It created one of the world's largest shark sanctuaries in 2011.", "Its Kwajalein Atoll is one of the largest coral atolls in the world."],m:["The US tested nuclear bombs on its Bikini Atoll, which gave the swimsuit its name.", "It has a free association deal with the United States.", "Its people are among the most threatened by rising seas."],e:["It is made up of 29 coral atolls in the Pacific.", "Its capital is Majuro.", "Its islands lie in the North Pacific."]},
+{c:"Togo",h:["Its Koutammakou landscape is known for tall mud tower-houses.", "Its capital has a famous voodoo fetish market.", "Fazao-Malfakassa is its largest national park."],m:["Its coastline is only about 56 km long.", "French is its official language.", "It was once a German colony, then became French."],e:["It is a narrow country between Ghana and Benin.", "Its capital is Lomé.", "It is in West Africa."]},
+{c:"Solomon Islands",h:["Some of its people have naturally blond hair because of a gene found only here.", "Shell money is still used here in traditional ceremonies.", "Its Marovo Lagoon is one of the largest saltwater lagoons in the world."],m:["Its island of Guadalcanal saw a major World War II battle.", "It is made up of nearly 1,000 islands.", "John F. Kennedy was shipwrecked here during World War II."],e:["It lies in the South Pacific, east of Papua New Guinea.", "Its capital is Honiara.", "It is in the South Pacific."]},
+{c:"Andorra",h:["It has two co-princes as heads of state: a Spanish bishop and the President of France.", "It has no airport and no railway.", "Its parliament, the General Council, dates back to 1419."],m:["Its only official language is Catalan.", "It is a tiny mountain country known for duty-free shopping and skiing.", "About half of the people living here are citizens of other countries, mostly Spain."],e:["It sits high in the Pyrenees mountains between France and Spain.", "Its capital is Andorra la Vella.", "Tourism is its main industry, with millions of shoppers and skiers a year."]},
+{c:"Monaco",h:["American actress Grace Kelly married its prince in 1956.", "Its residents pay no personal income tax.", "The Grimaldi family has ruled it since 1297."],m:["It is the most densely populated country in the world.", "It is the second-smallest country in the world.", "Jacques Cousteau once ran its Oceanographic Museum."],e:["It hosts a famous Formula 1 race through its streets.", "Its Monte Carlo casino sits on the French Riviera.", "It sits on the Mediterranean and is surrounded by France."]},
+{c:"Guyana",h:["Its Kaieteur Falls is one of the world's most powerful single-drop waterfalls.", "Huge offshore oil finds since 2015 have made its economy one of the fastest-growing in the world.", "Giant water lilies, its national flower, grow in its rivers."],m:["It is the only South American country where English is the official language.", "Cricket is one of its most popular sports.", "Its name comes from a local word meaning \"land of many waters\"."],e:["It lies on South America's north coast between Venezuela and Suriname.", "Its capital is Georgetown.", "Most of it is covered by rainforest."]},
+{c:"Guinea-Bissau",h:["Hippos live in the saltwater around its Bijagós islands.", "It is one of the world's biggest producers of cashew nuts.", "Mangroves along its Cacheu River are a protected natural park."],m:["It was a Portuguese colony until 1974.", "Portuguese is its official language.", "It declared independence in 1973 after a long war."],e:["It lies on the West African coast between Senegal and Guinea.", "Its capital is Bissau.", "It is a small country on the West African coast."]},
+{c:"Turkey",h:["Saint Nicholas, who inspired Santa Claus, was born here.", "It sits on two continents, Europe and Asia.", "Göbekli Tepe here is one of the oldest known temples, about 11,000 years old."],m:["Hot-air balloons float over its fairy chimneys in Cappadocia.", "The Hagia Sophia has stood in its biggest city for about 1,500 years.", "Its Pamukkale has white terraces of mineral pools."],e:["Istanbul is its biggest city.", "Its capital is Ankara.", "It borders Greece, Bulgaria and Syria."]},
+{c:"San Marino",h:["It has two heads of state, called Captains Regent, who change every six months.", "It claims to be the oldest surviving republic in the world, founded in 301.", "It has more cars than people."],m:["Three medieval towers on Mount Titano appear on its flag.", "It is one of the smallest countries in Europe.", "Its Mount Titano is a UNESCO World Heritage Site."],e:["It is completely surrounded by Italy.", "Its capital has the same name as the country.", "It is one of the smallest countries in the world."]},
+{c:"Iraq",h:["Writing was invented here about 5,000 years ago.", "The ancient city of Babylon is here.", "The wheel may have first been used here."],m:["It was the heart of ancient Mesopotamia, the \"land between two rivers\".", "The Tigris and Euphrates rivers flow through it.", "Marsh Arabs here build houses entirely out of reeds."],e:["It borders Iran, Syria, Kuwait and Saudi Arabia.", "Its capital is Baghdad.", "It has a short coastline on the Persian Gulf."]},
+{c:"Switzerland",h:["Its flag is square.", "It has four official languages: German, French, Italian and Romansh.", "It has the longest railway tunnel in the world, the Gotthard Base Tunnel."],m:["CERN, home of the world's largest particle collider, is on its border near Geneva.", "It is famous for chocolate, cheese and watches.", "It stays neutral and is not a member of the European Union."],e:["The Matterhorn is one of its best-known mountains.", "Its federal city is Bern.", "It borders France, Germany, Italy and Austria."]},
+{c:"Russia",h:["Its Lake Baikal is the deepest lake in the world.", "It launched Sputnik, the first artificial satellite, in 1957.", "Its village of Oymyakon is the coldest permanently inhabited place on Earth."],m:["The Trans-Siberian Railway crosses it for over 9,000 km.", "It has 11 time zones.", "Its Hermitage in St. Petersburg is one of the largest museums in the world."],e:["It is the largest country in the world.", "Its capital is Moscow, home of Red Square.", "It covers parts of both Europe and Asia."]},
+{c:"Colombia",h:["It has more bird species than any other country.", "It is the world's leading source of emeralds.", "Its Caño Cristales river turns red, yellow, green and blue."],m:["It has coastlines on both the Pacific Ocean and the Caribbean Sea.", "Singer Shakira is from here.", "Writer Gabriel García Márquez, author of One Hundred Years of Solitude, was from here."],e:["It is famous for its coffee.", "Its capital is Bogotá.", "It borders Venezuela, Brazil, Peru, Ecuador and Panama."]},
+{c:"Haiti",h:["Its Citadelle Laferrière is the largest fortress in the Americas.", "In 1804 it became the first country founded after a successful revolt by enslaved people.", "Its Labadee beach is leased to a cruise line."],m:["Its official languages are French and Creole.", "It was hit by a devastating earthquake in 2010.", "Its flag shows a palm tree and cannons."],e:["It shares the island of Hispaniola with the Dominican Republic.", "Its capital is Port-au-Prince.", "It covers the western third of an island it shares."]},
+{c:"Sierra Leone",h:["Its Tacugama sanctuary rescues orphaned chimpanzees.", "Its name comes from Portuguese words meaning \"lion mountains\".", "Its Tiwai Island is home to many kinds of monkeys."],m:["Diamonds helped fuel its civil war in the 1990s.", "It sits on the West African coast between Guinea and Liberia.", "It was hit hard by the Ebola outbreak of 2014 to 2016."],e:["English is its official language.", "Its capital, Freetown, was founded as a home for freed enslaved people.", "It is in West Africa."]},
+{c:"Sweden",h:["An ice hotel is rebuilt every winter in its far north.", "Dynamite was invented here by Alfred Nobel.", "Its Vasa Museum holds a warship that sank in 1628."],m:["IKEA and Spotify were founded here.", "The pop group ABBA is from here.", "Everyone here has a \"right of public access\" to roam in nature."],e:["The Nobel Prizes, except the Peace Prize, are awarded in its capital.", "Its capital is Stockholm.", "It borders Norway and Finland."]},
+{c:"Trinidad and Tobago",h:["The steelpan drum was invented here.", "Its Pitch Lake is the largest natural deposit of asphalt in the world.", "Its Asa Wright Nature Centre is famous among birdwatchers."],m:["The limbo dance comes from here.", "Its Carnival is one of the biggest in the Caribbean.", "Calypso and soca music come from here."],e:["It is the southernmost Caribbean nation, just off Venezuela.", "Its capital is Port of Spain.", "It is a two-island nation in the Caribbean."]},
+{c:"Samoa",h:["In 2011 it skipped December 30 entirely to move to the other side of the International Date Line.", "The English word \"tattoo\" comes partly from its tradition of tatau.", "Its To Sua Ocean Trench is a giant natural swimming hole."],m:["Writer Robert Louis Stevenson lived and died here.", "Its rugby team performs a war dance called the siva tau before matches.", "In 1962 it became the first Pacific island country to gain independence."],e:["It is an island nation in Polynesia in the South Pacific.", "Its capital is Apia.", "It is in the South Pacific."]},
+{c:"Central African Republic",h:["Its Dzanga-Sangha reserve is famous for forest elephants gathering in a clearing.", "Its leader Jean-Bédel Bokassa crowned himself emperor in 1977.", "Its Boali Falls are a well-known landmark near the capital."],m:["Its official languages are French and Sango.", "It borders Chad, Sudan, Cameroon and both Congos.", "It gained independence from France in 1960."],e:["It is a landlocked country right in the middle of Africa.", "Its capital is Bangui.", "Its name describes exactly where it sits on the continent."]},
+{c:"Qatar",h:["Fewer than 15% of the people living here are citizens.", "It has some of the largest natural gas reserves in the world.", "Its Museum of Islamic Art was designed by architect I. M. Pei."],m:["The news network Al Jazeera is based here.", "It is a small peninsula sticking out into the Persian Gulf.", "Camel races here use robot jockeys."],e:["It hosted the 2022 men's World Cup.", "Its capital is Doha.", "It shares a land border only with Saudi Arabia."]},
+{c:"Moldova",h:["It has the world's largest wine cellar, with about 200 km of underground tunnels.", "Its breakaway region of Transnistria still uses Soviet symbols.", "A monastery at Orheiul Vechi is carved into a cliff."],m:["Its official language is Romanian.", "It is a former Soviet republic.", "Wine is one of its biggest exports."],e:["It is a landlocked country between Romania and Ukraine.", "Its capital is Chișinău.", "It borders only Romania and Ukraine."]},
+{c:"Bulgaria",h:["The world's oldest processed gold treasure, about 6,500 years old, was found near its city of Varna.", "A bacterium used to make yogurt is named after it.", "Its Rila Monastery is the largest Eastern Orthodox monastery in the country."],m:["Its Valley of Roses produces a large share of the world's rose oil for perfume.", "The Cyrillic alphabet was developed here in the 900s.", "Thracian tombs at Kazanlak here are over 2,000 years old."],e:["It sits on the Black Sea, just south of Romania.", "Its capital is Sofia.", "It joined the European Union in 2007."]},
+{c:"Namibia",h:["The Hoba meteorite, the largest known meteorite on Earth, lies where it fell here.", "It was one of the first countries to write protecting the environment into its constitution.", "Its Etosha Pan is a huge white salt pan visible from space."],m:["Shipwrecks litter its foggy Skeleton Coast.", "Its red dunes at Sossusvlei are among the tallest in the world.", "Its Fish River Canyon is one of the largest canyons in the world."],e:["It is named after a desert often called the oldest in the world.", "Its capital is Windhoek.", "It gained independence from South Africa in 1990."]},
+{c:"Pakistan",h:["The ancient city of Mohenjo-daro, one of the world's first cities, is here.", "In 1988 Benazir Bhutto became the first woman elected to lead a Muslim-majority country here.", "Its Karakoram Highway is one of the highest paved roads in the world."],m:["K2, the second-highest mountain in the world, is on its border.", "Its cricket team won the 1992 World Cup.", "Its trucks are famous for their colourful painted art."],e:["Nobel Peace Prize winner Malala Yousafzai is from here.", "Its capital is Islamabad.", "It borders India, Afghanistan, Iran and China."]},
+{c:"Malawi",h:["Its great lake has more fish species than any other lake on Earth.", "It was called Nyasaland under British rule.", "Hippos and elephants gather along the Shire River in its Liwonde park."],m:["It is nicknamed \"the Warm Heart of Africa\".", "It is a long, narrow, landlocked country.", "Its great lake covers about a fifth of the country."],e:["It borders Tanzania, Mozambique and Zambia.", "Its capital is Lilongwe.", "It is a small, landlocked country in southeast Africa."]},
+{c:"Malaysia",h:["Its king is chosen every five years from among nine royal rulers.", "Rafflesia, the world's largest single flower, grows here.", "Its Mulu caves include one of the largest cave chambers in the world."],m:["Wild orangutans live in its part of Borneo.", "It is split into two parts by the South China Sea.", "Its city of Malacca was a key spice-trading port."],e:["It borders Thailand and Singapore.", "Its capital is Kuala Lumpur, home of the Petronas Towers.", "Nasi lemak, rice cooked in coconut milk, is its national dish."]},
+{c:"Argentina",h:["The ballpoint pen was patented here by a Hungarian immigrant, László Bíró.", "Its mountain Aconcagua is the highest peak outside Asia.", "Its city of Ushuaia calls itself the southernmost city in the world."],m:["People here drink mate, a herbal tea sipped through a metal straw from a gourd.", "Tango was born in its capital.", "It shares the Iguazú Falls, which are wider than Niagara, with Brazil."],e:["Its football team, led by Lionel Messi, won the 2022 World Cup.", "Its capital is Buenos Aires.", "Pope Francis was born here."]},
+{c:"Kiribati",h:["It is the only country in all four hemispheres.", "In 1995 it moved the International Date Line so all its islands share the same day.", "It created the huge Phoenix Islands marine reserve."],m:["Its Christmas Island is the largest coral atoll in the world by land area.", "Rising sea levels threaten many of its low islands.", "Its name is the local way of saying \"Gilberts\"."],e:["It is a Pacific nation of 33 atolls and islands near the equator.", "Its capital is South Tarawa.", "Its islands are spread across the central Pacific."]},
+{c:"Costa Rica",h:["It abolished its army in 1948.", "It holds about 5% of the world's species on a tiny fraction of its land.", "Mysterious stone spheres, some over 2 m wide, were carved here centuries ago."],m:["It gets almost all of its electricity from renewable sources.", "Its people use the phrase \"pura vida\", meaning \"pure life\".", "Its Monteverde cloud forest is famous for zip-lining."],e:["It lies between Nicaragua and Panama.", "Its capital is San José.", "It has coastlines on both the Pacific and the Caribbean."]},
+{c:"Oman",h:["In the 1800s its empire stretched all the way to Zanzibar in East Africa.", "Frankincense trees grow in its southern Dhofar region.", "Its Wahiba Sands is a desert of huge rolling dunes."],m:["Its flag shows a curved dagger called a khanjar.", "Its Sultan Qaboos ruled for nearly 50 years.", "Its Nizwa Fort is one of the most visited forts in Arabia."],e:["It sits on the southeast corner of the Arabian Peninsula.", "Its capital is Muscat.", "It borders the UAE, Saudi Arabia and Yemen."]},
+{c:"Timor-Leste",h:["In 2002 it became the first new country of the 21st century.", "It and the Philippines are the only mainly Catholic countries in Asia.", "Its Atauro island reefs have some of the highest reef fish diversity ever recorded."],m:["It was a Portuguese colony for over 400 years.", "It shares an island with Indonesia.", "It uses the US dollar."],e:["It lies in Southeast Asia, north of Australia.", "Its capital is Dili.", "Its official languages are Portuguese and Tetum."]},
+{c:"Israel",h:["Modern drip irrigation was developed here.", "Hebrew was revived here as an everyday spoken language after centuries of mainly religious use.", "Masada, an ancient hilltop fortress, is here."],m:["Its shore of the Dead Sea is one of the lowest places on land.", "It declared independence in 1948.", "Its Sea of Galilee is the lowest freshwater lake on Earth."],e:["The Western Wall in Jerusalem is here.", "Its biggest business hub is Tel Aviv.", "It has a coastline on the Mediterranean."]},
+{c:"Saudi Arabia",h:["It has no permanent rivers.", "It has the largest sand desert in the world, the Empty Quarter.", "Its Hegra tombs at AlUla are carved into rock, like those at Petra."],m:["Women were allowed to drive here starting in 2018.", "It has some of the largest oil reserves in the world.", "It is building a futuristic city called NEOM."],e:["The holy cities of Mecca and Medina are here.", "Its capital is Riyadh.", "It covers most of the Arabian Peninsula."]},
+{c:"United States",h:["It has the oldest written national constitution still in use.", "The Grand Canyon is here.", "Its Yellowstone was the world's first national park."],m:["Hollywood is the centre of its film industry.", "It is made up of 50 states.", "In 1969 it landed the first people on the Moon."],e:["The Statue of Liberty stands in New York Harbor.", "Its capital is Washington, D.C.", "It borders Canada and Mexico."]},
+{c:"Brunei",h:["Its people pay no personal income tax.", "Kampong Ayer, a huge village built on stilts over a river, is in its capital.", "Its Ulu Temburong park can only be reached by boat."],m:["Its sultan's palace is the largest residential palace in the world.", "It became rich from oil and gas.", "Its sultan owns one of the largest car collections in the world."],e:["It shares the island of Borneo with Malaysia and Indonesia.", "Its capital is Bandar Seri Begawan.", "Islam is its official religion, and its full name means \"abode of peace\"."]},
+{c:"Liberia",h:["In 2006 its Ellen Johnson Sirleaf became Africa's first elected female head of state.", "Along with Ethiopia, it is one of two African countries never colonised by Europe.", "Its Sapo National Park is home to pygmy hippos."],m:["It was founded by freed enslaved people from the United States.", "Its flag looks like the US flag but with just one star.", "Former football star George Weah became its president in 2018."],e:["Its capital is named after US President James Monroe.", "Its capital is Monrovia.", "English is its official language."]},
+{c:"Bolivia",h:["It has a navy, even though it has no coastline.", "It has two capitals.", "Its Cerro Rico mountain supplied huge amounts of silver to the Spanish Empire."],m:["It has the world's largest salt flat, Salar de Uyuni.", "It shares Lake Titicaca with Peru.", "Its Yungas \"Death Road\" is a famous mountain-bike route."],e:["It is a landlocked country in South America named after Simón Bolívar.", "Its seat of government is La Paz.", "Its cities are among the highest in the world, up in the Andes."]},
+{c:"Vietnam",h:["Son Doong, the largest known cave in the world, is here.", "It is the world's second-largest coffee producer.", "Its old trading town of Hoi An is famous for silk lanterns."],m:["Ha Long Bay, with thousands of limestone islands, is here.", "Pho, a noodle soup, is its best-known dish.", "Motorbikes here far outnumber cars."],e:["A long war with the United States here ended in 1975.", "Its capital is Hanoi.", "It is a long S-shaped country in Southeast Asia."]},
+{c:"Mali",h:["It was once a French colony called French Sudan.", "Its 14th-century emperor Mansa Musa may have been the richest person who ever lived.", "The Dogon people built villages along its Bandiagara cliffs."],m:["The Great Mosque of Djenné is the largest mud-brick building in the world.", "The ancient city of Timbuktu is here.", "Musicians like Ali Farka Touré made its music famous worldwide."],e:["It is a landlocked West African country crossed by the Niger River.", "Its capital is Bamako.", "It borders Algeria, Senegal and Burkina Faso."]},
+{c:"Luxembourg",h:["In 2020 it made all public transport free nationwide.", "It is the last grand duchy in the world.", "It was a founding member of the EU, NATO and the United Nations."],m:["It has one of the highest incomes per person on Earth.", "Its people speak Luxembourgish, French and German.", "Its capital is built on cliffs riddled with old tunnels called casemates."],e:["It is a tiny country between Belgium, France and Germany.", "Its capital has the same name as the country.", "It is one of the smallest countries in Europe."]},
+{c:"Liechtenstein",h:["It is one of the world's biggest makers of false teeth.", "It is one of only two doubly landlocked countries.", "It has had more registered companies than people."],m:["It has no army.", "It is a tiny German-speaking principality.", "Its prince lives in a castle overlooking the capital."],e:["It sits between Switzerland and Austria.", "Its capital is Vaduz.", "It is one of the smallest countries in Europe."]},
+{c:"Guinea",h:["It holds about a quarter of the world's known bauxite, the ore used to make aluminium.", "The Niger, Senegal and Gambia rivers all begin in its highlands.", "Its Fouta Djallon highlands are called the \"water tower of West Africa\"."],m:["In 1958 it was the first French colony in Africa to vote for independence.", "It sits on West Africa's Atlantic coast.", "Singer Mory Kanté, famous for \"Yé ké yé ké\", was from here."],e:["It borders Sierra Leone, Liberia, Mali and Senegal.", "Its capital is Conakry.", "French is its official language."]},
+{c:"Micronesia",h:["Nan Madol, an ancient city built on artificial islets, is here.", "Its island of Yap uses giant stone discs as traditional money.", "Chuuk Lagoon here is full of sunken World War II ships."],m:["It is made up of over 600 islands in four states.", "It has a free association deal with the United States.", "Its four states are Yap, Chuuk, Pohnpei and Kosrae."],e:["It is in the western Pacific, north of Papua New Guinea.", "Its capital is Palikir.", "It lies in the western Pacific Ocean."]},
+{c:"Fiji",h:["The 180° line of longitude passes through it.", "It has a large community of people of Indian descent.", "Kava, a drink made from a plant root, is shared at traditional ceremonies here."],m:["Its rugby sevens team won Olympic gold in 2016 and 2020.", "It is made up of over 300 islands.", "Its island of Taveuni is famous for soft coral diving."],e:["It is in the South Pacific, north of New Zealand.", "Its capital is Suva.", "A famous brand of bottled water is named after it."]},
+{c:"Kosovo",h:["It uses the euro even though it is not in the European Union.", "It has the youngest population in Europe.", "Gračanica Monastery here is a UNESCO World Heritage Site."],m:["Its flag shows a gold map of the country on a blue background.", "Most of its people are ethnic Albanians.", "A statue of Bill Clinton stands in its capital."],e:["It declared independence from Serbia in 2008.", "Its capital is Pristina.", "It is a small, landlocked country in the Balkans."]},
+{c:"Uganda",h:["The Nile begins flowing north from Lake Victoria at its town of Jinja.", "Its Rwenzori Mountains are nicknamed the \"Mountains of the Moon\".", "Its Murchison Falls squeeze the Nile through a gap about 7 m wide."],m:["About half of the world's mountain gorillas live here.", "Winston Churchill called it \"the Pearl of Africa\".", "Its national bird, the grey crowned crane, is on its flag."],e:["It shares Lake Victoria with Kenya and Tanzania.", "Its capital is Kampala.", "It borders Kenya, Tanzania and Rwanda."]},
+{c:"Algeria",h:["Its Tassili n'Ajjer plateau holds thousands of prehistoric rock paintings.", "It won independence from France in 1962 after an eight-year war.", "Nobel Prize-winning writer Albert Camus was born here."],m:["More than 80% of its land is covered by the Sahara Desert.", "It is the largest country in Africa by area.", "Its national football team won the Africa Cup of Nations in 2019."],e:["Its flag is green and white with a red crescent and star.", "Its capital is Algiers, on the Mediterranean coast.", "It borders Morocco, Tunisia and Libya in North Africa."]},
+{c:"North Korea",h:["It has the largest stadium in the world by capacity.", "Its 105-storey pyramid-shaped hotel stood unfinished for decades.", "Mount Paektu, the highest mountain on the Korean peninsula, is on its border."],m:["It counts years from the birth of its founder, Kim Il Sung, alongside the usual calendar.", "It has been ruled by the same family since 1948.", "Its capital stages huge mass games with tens of thousands of performers."],e:["A heavily guarded demilitarised zone separates it from its southern neighbour.", "Its capital is Pyongyang.", "It borders China and South Korea."]},
+{c:"Burundi",h:["Its royal drummers are on UNESCO's list of intangible heritage.", "A spring here is sometimes called the southernmost source of the Nile.", "Its Kibira National Park is home to chimpanzees."],m:["It is one of the most densely populated countries in Africa.", "It lies on the northeast shore of Lake Tanganyika.", "Coffee and tea are its main exports."],e:["It borders Rwanda, Tanzania and DR Congo.", "Its capital is Gitega, and its biggest city is Bujumbura.", "It is a small, landlocked country in East Africa."]},
+{c:"Ireland",h:["Halloween grew out of an ancient festival from here called Samhain.", "Its national symbol is a harp.", "Its Newgrange tomb is older than the pyramids of Giza."],m:["It has no native snakes.", "Guinness has been brewed in its capital since 1759.", "It is nicknamed the Emerald Isle."],e:["Its patron saint, St. Patrick, is celebrated around the world every March 17.", "Its capital is Dublin.", "It joined the European Union in 1973 and uses the euro."]},
+{c:"Cape Verde",h:["More of its people live abroad than at home.", "Its islands were uninhabited until Portuguese sailors arrived in the 1400s.", "Its island of Sal is named after its old salt pans."],m:["Singer Cesária Évora, the \"barefoot diva\", was from here.", "Its Pico do Fogo is an active volcano.", "Its soulful music style, morna, is on UNESCO's heritage list."],e:["It is an island nation off the coast of West Africa.", "Its capital is Praia.", "Portuguese is its official language."]},
+{c:"Bosnia and Herzegovina",h:["Its capital hosted the 1984 Winter Olympics.", "It has only about 20 km of coastline.", "It has three presidents who share the job at the same time."],m:["Its famous Old Bridge in Mostar was destroyed in 1993 and rebuilt in 2004.", "A shot fired in its capital in 1914 helped start World War I.", "Ćevapi, small grilled minced-meat rolls, are its best-loved dish."],e:["It is a Balkan country between Croatia and Serbia.", "Its capital is Sarajevo.", "It was part of Yugoslavia until the 1990s."]},
+{c:"Taiwan",h:["Its Sun Moon Lake is its largest body of water.", "It makes most of the world's most advanced computer chips.", "Its Taroko Gorge is a canyon carved through marble."],m:["Bubble tea was invented here in the 1980s.", "Its Taipei 101 was the world's tallest building from 2004 to 2010.", "Its busy night markets are famous for street food."],e:["It is an island off the southeast coast of China.", "Its capital is Taipei.", "Mandarin Chinese is its main language."]},
+{c:"Afghanistan",h:["Its national sport, buzkashi, is played on horseback with a goat carcass instead of a ball.", "It has been a source of the blue gemstone lapis lazuli for over 6,000 years.", "Its Minaret of Jam, built in the 1190s, is one of the tallest brick minarets in the world."],m:["Two giant Buddha statues carved into a cliff in its Bamiyan Valley were destroyed in 2001.", "A thin strip of its land called the Wakhan Corridor reaches out to touch China.", "Kite fighting is a beloved pastime here, made famous by the novel The Kite Runner."],e:["It is landlocked, and the famous Khyber Pass links it to Pakistan.", "Its capital is Kabul.", "It borders Iran, Pakistan, Turkmenistan, Uzbekistan and Tajikistan."]},
+{c:"Greece",h:["The Antikythera mechanism, an ancient Greek \"computer\", was found in a shipwreck off one of its islands.", "It has about 6,000 islands, but only around 200 have people living on them.", "Its people celebrate \"name days\" as much as birthdays."],m:["Democracy was born here.", "The ancient Olympic Games began here.", "Feta cheese comes from here."],e:["The Parthenon sits on a hill above its capital.", "Its capital is Athens.", "Its island of Santorini is famous for white houses with blue domes."]},
+{c:"Nicaragua",h:["Bull sharks swim up a river into its biggest lake.", "Visitors can ride sleds down the side of its Cerro Negro volcano.", "Its Ometepe island is made of two volcanoes rising out of a lake."],m:["It is the largest country in Central America.", "Its flag shows five volcanoes inside a triangle.", "Its colonial city of Granada is one of the oldest in the Americas."],e:["It lies between Honduras and Costa Rica.", "Its capital is Managua.", "It has coastlines on both the Pacific and the Caribbean."]},
+{c:"Spain",h:["Restaurante Botín in its capital is the oldest restaurant in the world, open since 1725.", "Its town of Buñol holds a giant tomato fight every August.", "The Alhambra palace in Granada was built by Moorish rulers."],m:["The running of the bulls takes place in Pamplona.", "The Sagrada Família basilica in Barcelona has been under construction since 1882.", "It is famous for its afternoon siesta tradition."],e:["Flamenco and paella come from here.", "Its capital is Madrid.", "It shares the Iberian Peninsula with Portugal."]},
+{c:"Poland",h:["Its Wieliczka salt mine has a chapel carved entirely out of salt.", "Astronomer Copernicus, who said the Earth goes around the Sun, was from here.", "Its Malbork Castle is the largest castle in the world by area."],m:["Marie Curie was born here.", "Pierogi, filled dumplings, are its best-known dish.", "Composer Frédéric Chopin was born here."],e:["Its capital was almost completely rebuilt after World War II.", "Its capital is Warsaw.", "It borders Germany, Czechia and Ukraine."]},
+{c:"Seychelles",h:["The coco de mer palm here has the largest seed of any plant.", "Its Aldabra Atoll is home to about 100,000 giant tortoises.", "Its Vallée de Mai palm forest is a UNESCO World Heritage Site."],m:["It has the smallest population of any African country.", "It is made up of 115 islands.", "Its Anse Source d'Argent is one of the most photographed beaches in the world."],e:["It lies in the Indian Ocean, northeast of Madagascar.", "Its capital is Victoria.", "It is an island nation in the Indian Ocean."]},
+{c:"Somalia",h:["Its Laas Geel caves hold some of Africa's best-preserved rock paintings.", "It has the most camels of any country.", "It is sometimes called \"a nation of poets\" for its rich spoken poetry."],m:["It has the longest coastline on mainland Africa.", "Piracy off its coast made headlines in the 2000s.", "It is the easternmost country on mainland Africa."],e:["It sits on the Horn of Africa.", "Its capital is Mogadishu.", "It borders Ethiopia, Kenya and Djibouti."]},
+{c:"Myanmar",h:["It is one of only three countries that don't officially use the metric system.", "In 2005 it moved its capital to a brand-new city.", "Fishermen on its Inle Lake row with one leg."],m:["Bagan, its ancient city, has over 2,000 temples and pagodas.", "The golden Shwedagon Pagoda is its most sacred site.", "Many people here wear a yellowish paste called thanaka on their faces."],e:["It used to be called Burma.", "Its biggest city is Yangon, and its capital is Naypyidaw.", "It borders Thailand, India, China and Bangladesh."]},
+{c:"Singapore",h:["Selling chewing gum has been banned here since 1992.", "About a quarter of its land has been reclaimed from the sea.", "Its Changi Airport has the world's tallest indoor waterfall."],m:["Its Gardens by the Bay have giant artificial \"supertrees\".", "The Marina Bay Sands hotel has a huge pool on its roof.", "It has four official languages."],e:["It is one of only three city-states in the world.", "It is an island at the southern tip of the Malay Peninsula.", "Its name means \"lion city\"."]},
+{c:"Tanzania",h:["Queen singer Freddie Mercury was born on its island of Zanzibar.", "Olduvai Gorge, a key site for early human fossils, is here.", "Its Ngorongoro Crater is a huge collapsed volcano full of wildlife."],m:["The Serengeti and its huge wildebeest migration are here.", "It shares Lake Victoria with Uganda and Kenya.", "Swahili is its national language."],e:["Mount Kilimanjaro, the highest mountain in Africa, is here.", "Its capital is Dodoma, and its biggest city is Dar es Salaam.", "It borders Kenya and Uganda."]},
+{c:"Suriname",h:["About 93% of it is covered by forest, the highest share of any country.", "Many of its people are descended from workers brought from Java and India.", "A huge rainforest reserve covering about a tenth of it is a UNESCO World Heritage Site."],m:["It is the smallest country in South America.", "It is the only Dutch-speaking country in South America.", "A mosque and a synagogue stand side by side in its capital."],e:["It lies between Guyana and French Guiana.", "Its capital is Paramaribo.", "Dutch is its official language."]},
+{c:"Gambia",h:["Kunta Kinte, the hero of the book Roots, was from a village here.", "It is nicknamed \"the Smiling Coast of Africa\".", "Its stone circles at Wassu are over 1,000 years old."],m:["It is the smallest country on mainland Africa.", "It is shaped like a thin strip along a river of the same name.", "It is one of the most popular beach destinations in West Africa."],e:["It is almost completely surrounded by Senegal.", "Its capital is Banjul.", "English is its official language."]},
+{c:"Cambodia",h:["Its Tonle Sap river reverses direction every year.", "Its language has the longest alphabet in the world.", "Giant tree roots grow over the walls of its Ta Prohm temple."],m:["Its flag is one of the few that shows a building.", "The Khmer Rouge ruled here from 1975 to 1979.", "Its currency is the riel, but US dollars are widely used."],e:["It borders Thailand, Laos and Vietnam.", "Angkor Wat, the largest religious monument in the world, is here.", "Its capital is Phnom Penh."]},
+{c:"Tunisia",h:["Scenes of Luke Skywalker's home planet in Star Wars were filmed here.", "The ancient city of Carthage is here.", "Its El Jem amphitheatre is one of the largest Roman amphitheatres ever built."],m:["The Arab Spring began here in 2010.", "It is one of the world's top olive oil producers.", "Its village of Sidi Bou Said is famous for its blue-and-white houses."],e:["It is the northernmost country in Africa.", "Its capital is Tunis.", "It borders Algeria and Libya."]},
+{c:"Saint Kitts and Nevis",h:["In 1984 it started one of the first programmes letting people buy citizenship by investing.", "A narrow-gauge railway built to carry sugar cane circles its main island.", "Its Brimstone Hill Fortress is a UNESCO World Heritage Site."],m:["Alexander Hamilton was born on its smaller island.", "It is the smallest country in the Americas.", "It became independent from Britain in 1983."],e:["It is a two-island nation in the eastern Caribbean.", "Its capital is Basseterre.", "It is in the Leeward Islands of the Caribbean."]},
+{c:"Romania",h:["Its Palace of the Parliament is one of the heaviest buildings in the world.", "Most of the Danube Delta, one of Europe's largest wetlands, is here.", "Its Merry Cemetery has colourful gravestones with funny poems."],m:["Gymnast Nadia Comăneci from here scored the first perfect 10 at the Olympics, in 1976.", "Its language is a Romance language, related to Italian and Spanish.", "Its Transfăgărășan road is one of the most famous mountain drives in the world."],e:["Its region of Transylvania is linked to the Dracula legend.", "Its capital is Bucharest.", "It is on the Black Sea in southeastern Europe."]},
+{c:"Kuwait",h:["Its currency, the dinar, is the most valuable in the world.", "It has no permanent rivers or lakes.", "Its Failaka Island has ancient Greek ruins."],m:["It was invaded by Iraq in 1990, leading to the Gulf War.", "It is rich from oil.", "Its Liberation Tower is one of the tallest telecom towers in the world."],e:["It sits at the top of the Persian Gulf between Iraq and Saudi Arabia.", "Its capital shares the country's name, followed by \"City\".", "It is one of the richest countries per person in the world."]},
+{c:"Chad",h:["The 7-million-year-old skull of Toumaï, one of the oldest possible human ancestors, was found here.", "Its Ennedi Plateau is full of natural sandstone arches.", "The Ounianga lakes here form a chain of blue lakes in the middle of the Sahara."],m:["The lake it shares its name with has shrunk by about 90% since the 1960s.", "It is Africa's fifth-largest country.", "Elephant numbers in its Zakouma park have bounced back after years of poaching."],e:["It is landlocked, with the Sahara covering its north.", "Its capital is N'Djamena.", "Its official languages are French and Arabic."]}
+];
+const C=`Afghanistan|33.9|67.7
+Albania|41.2|20.2
+Algeria|28|1.7
+Andorra|42.5|1.5
+Angola|-11.2|17.9
+Antigua and Barbuda|17.1|-61.8
+Argentina|-38.4|-63.6
+Armenia|40.1|45
+Australia|-25.3|133.8
+Austria|47.5|14.6
+Azerbaijan|40.1|47.6
+Bahamas|25|-77.4
+Bahrain|26|50.6
+Bangladesh|23.7|90.4
+Barbados|13.2|-59.5
+Belarus|53.7|27.9
+Belgium|50.5|4.5
+Belize|17.2|-88.5
+Benin|9.3|2.3
+Bhutan|27.5|90.4
+Bolivia|-16.3|-63.6
+Bosnia and Herzegovina|43.9|17.7
+Botswana|-22.3|24.7
+Brazil|-14.2|-51.9
+Brunei|4.5|114.7
+Bulgaria|42.7|25.5
+Burkina Faso|12.2|-1.6
+Burundi|-3.4|29.9
+Cambodia|12.6|104.9
+Cameroon|7.4|12.4
+Canada|56.1|-106.3
+Cape Verde|16|-24
+Central African Republic|6.6|20.9
+Chad|15.5|18.7
+Chile|-35.7|-71.5
+China|35.9|104.2
+Colombia|4.6|-74.3
+Comoros|-11.9|43.9
+Congo|-0.2|15.8
+Costa Rica|9.7|-83.8
+Croatia|45.1|15.2
+Cuba|21.5|-77.8
+Cyprus|35.1|33.4
+Czechia|49.8|15.5
+DR Congo|-4|21.8
+Denmark|56.3|9.5
+Djibouti|11.8|42.6
+Dominica|15.4|-61.4
+Dominican Republic|18.7|-70.2
+Ecuador|-1.8|-78.2
+Egypt|26.8|30.8
+El Salvador|13.8|-88.9
+Equatorial Guinea|1.7|10.3
+Eritrea|15.2|39.8
+Estonia|58.6|25
+Eswatini|-26.5|31.5
+Ethiopia|9.1|40.5
+Fiji|-17.7|178.1
+Finland|61.9|25.7
+France|46.2|2.2
+Gabon|-0.8|11.6
+Gambia|13.4|-15.3
+Georgia|42.3|43.4
+Germany|51.2|10.5
+Ghana|7.9|-1
+Greece|39.1|21.8
+Grenada|12.1|-61.7
+Guatemala|15.8|-90.2
+Guinea|9.9|-9.7
+Guinea-Bissau|11.8|-15.2
+Guyana|4.9|-58.9
+Haiti|19|-72.3
+Honduras|15.2|-86.2
+Hungary|47.2|19.5
+Iceland|64.9|-19
+India|20.6|79
+Indonesia|-0.8|113.9
+Iran|32.4|53.7
+Iraq|33.2|43.7
+Ireland|53.4|-8.2
+Israel|31|34.9
+Italy|41.9|12.6
+Ivory Coast|7.5|-5.5
+Jamaica|18.1|-77.3
+Japan|36.2|138.3
+Jordan|30.6|36.2
+Kazakhstan|48|66.9
+Kenya|0|37.9
+Kiribati|1.4|173
+Kosovo|42.6|20.9
+Kuwait|29.3|47.5
+Kyrgyzstan|41.2|74.8
+Laos|19.9|102.5
+Latvia|56.9|24.6
+Lebanon|33.9|35.9
+Lesotho|-29.6|28.2
+Liberia|6.4|-9.4
+Libya|26.3|17.2
+Liechtenstein|47.2|9.6
+Lithuania|55.2|23.9
+Luxembourg|49.8|6.1
+Madagascar|-18.8|46.9
+Malawi|-13.3|34.3
+Malaysia|4.2|102
+Maldives|3.2|73.2
+Mali|17.6|-4
+Malta|35.9|14.4
+Marshall Islands|7.1|171.2
+Mauritania|21|-10.9
+Mauritius|-20.3|57.6
+Mexico|23.6|-102.6
+Micronesia|7.4|150.6
+Moldova|47.4|28.4
+Monaco|43.7|7.4
+Mongolia|46.9|103.8
+Montenegro|42.7|19.4
+Morocco|31.8|-7.1
+Mozambique|-18.7|35.5
+Myanmar|21.9|96
+Namibia|-22.9|18.5
+Nauru|-0.5|166.9
+Nepal|28.4|84.1
+Netherlands|52.1|5.3
+New Zealand|-40.9|174.9
+Nicaragua|12.9|-85.2
+Niger|17.6|8.1
+Nigeria|9.1|8.7
+North Korea|40.3|127.5
+North Macedonia|41.6|21.7
+Norway|60.5|8.5
+Oman|21.5|55.9
+Pakistan|30.4|69.3
+Palau|7.5|134.6
+Palestine|31.9|35.2
+Panama|8.5|-80.8
+Papua New Guinea|-6.3|143.9
+Paraguay|-23.4|-58.4
+Peru|-9.2|-75
+Philippines|12.9|121.8
+Poland|51.9|19.1
+Portugal|39.4|-8.2
+Qatar|25.4|51.2
+Romania|45.9|25
+Russia|61.5|105.3
+Rwanda|-1.9|29.9
+Saint Kitts and Nevis|17.4|-62.8
+Saint Lucia|13.9|-61
+Saint Vincent and the Grenadines|13.3|-61.2
+Samoa|-13.8|-172.1
+San Marino|43.9|12.5
+Sao Tome and Principe|0.2|6.6
+Saudi Arabia|23.9|45.1
+Senegal|14.5|-14.5
+Serbia|44|21
+Seychelles|-4.7|55.5
+Sierra Leone|8.5|-11.8
+Singapore|1.35|103.8
+Slovakia|48.7|19.7
+Slovenia|46.2|15
+Solomon Islands|-9.6|160.2
+Somalia|5.2|46.2
+South Africa|-30.6|22.9
+South Korea|35.9|127.8
+South Sudan|6.9|31.3
+Spain|40.5|-3.7
+Sri Lanka|7.9|80.8
+Sudan|12.9|30.2
+Suriname|3.9|-56
+Sweden|60.1|18.6
+Switzerland|46.8|8.2
+Syria|34.8|39
+Taiwan|23.7|121
+Tajikistan|38.9|71.3
+Tanzania|-6.4|34.9
+Thailand|15.9|100.9
+Timor-Leste|-8.9|125.7
+Togo|8.6|0.8
+Tonga|-21.2|-175.2
+Trinidad and Tobago|10.7|-61.2
+Tunisia|33.9|9.5
+Turkey|39|35.2
+Turkmenistan|39|59.6
+Tuvalu|-7.1|177.6
+Uganda|1.4|32.3
+Ukraine|48.4|31.2
+United Arab Emirates|23.4|53.8
+United Kingdom|55.4|-3.4
+United States|37.1|-95.7
+Uruguay|-32.5|-55.8
+Uzbekistan|41.4|64.6
+Vanuatu|-15.4|166.9
+Vatican City|41.9|12.45
+Venezuela|6.4|-66.6
+Vietnam|14.1|108.3
+Yemen|15.6|48.5
+Zambia|-13.1|27.8
+Zimbabwe|-19|29.2`.split('\n').map(l=>{const[n,a,o]=l.split('|');return{n,a:+a,o:+o}});
+const AL={"USA":"United States","US":"United States","America":"United States","United States of America":"United States","UK":"United Kingdom","Britain":"United Kingdom","Great Britain":"United Kingdom","England":"United Kingdom","Scotland":"United Kingdom","Wales":"United Kingdom","Czech Republic":"Czechia","Cote d'Ivoire":"Ivory Coast","Burma":"Myanmar","East Timor":"Timor-Leste","Holland":"Netherlands","Republic of the Congo":"Congo","DRC":"DR Congo","Democratic Republic of the Congo":"DR Congo","Swaziland":"Eswatini","Turkiye":"Turkey","UAE":"United Arab Emirates","Cabo Verde":"Cape Verde","Vatican":"Vatican City","Korea":"South Korea","Macedonia":"North Macedonia"};
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+const KEY=new Map(C.map(c=>[norm(c.n),c]));
+for(const k in AL)KEY.set(norm(k),KEY.get(norm(AL[k])));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const now=new Date();
+const day=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2026,11,1))/864e5);
+const num=day+1;
+let practice=false,pIdx=((day%P.length)+P.length)%P.length;
+let S=store.get('ft-day-'+day,{g:[],done:false,won:false});
+let stats=store.get('ft-stats',{played:0,wins:0,streak:0,best:0,last:null});
+let prevShown=-1;
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function deal(pz,seed){const r=rng(seed),two=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b.slice(0,2)};return[...two(pz.h),...two(pz.m),...two(pz.e)]}
+let F=deal(P[pIdx],day*7919+pIdx+1);
+
+const rad=x=>x*Math.PI/180;
+function dist(a,b){const R=6371,dl=rad(b.a-a.a),dn=rad(b.o-a.o);const h=Math.sin(dl/2)**2+Math.cos(rad(a.a))*Math.cos(rad(b.a))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function bear(a,b){const y=Math.sin(rad(b.o-a.o))*Math.cos(rad(b.a));const x=Math.cos(rad(a.a))*Math.sin(rad(b.a))-Math.sin(rad(a.a))*Math.cos(rad(b.a))*Math.cos(rad(b.o-a.o));return(Math.atan2(y,x)*180/Math.PI+360)%360}
+const heat=d=>Math.max(0,Math.min(1,1-d/12000));
+const col=h=>{const A=[95,183,255],B=[255,210,63],Z=[255,90,60];const[p,q,k]=h<.6?[A,B,h/.6]:[B,Z,(h-.6)/.4];return`rgb(${p.map((v,i)=>Math.round(v+(q[i]-v)*k)).join(',')})`};
+function band(d){return d<800?'Burning hot':d<2000?'Hot':d<4500?'Warm':d<8000?'Cool':'Freezing'}
+const arrow=b=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${b.toFixed(0)}deg)"><path d="M12 2l6 9h-4v11h-4V11H6z" fill="currentColor"/></svg>`;
+const fmt=d=>Math.round(d).toLocaleString()+' km';
+
+function target(){return KEY.get(norm(P[pIdx].c))}
+
+function render(){
+  const pz=P[pIdx],t=target(),g=S.g;
+  $('meta').textContent=practice?'Practice round':`Puzzle #${num} · ${now.toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
+  const shown=S.done?6:Math.min(g.length+1,6);
+  const cur=S.done?(S.won?g.length:6):shown;
+  $('stampN').textContent=cur;
+  $('clueLbl').textContent=S.done?`The country was ${pz.c}`:`Clue ${shown}`;
+  const f=$('fact');f.textContent=F[cur-1];
+  if(prevShown!==cur){f.classList.remove('flip');void f.offsetWidth;f.classList.add('flip');prevShown=cur}
+  $('dots').innerHTML=F.map((_,i)=>`<i class="${i===cur-1?'cur':i<shown?'on':''}"></i>`).join('');
+  const others=[];for(let i=0;i<shown;i++)if(i!==cur-1)others.push(i);
+  $('earlier').innerHTML=others.map(i=>`<li><span>${i+1}</span>${esc(F[i])}</li>`).join('');
+  let prev=null;
+  $('trail').innerHTML=g.map(n=>{const c=KEY.get(norm(n));if(c===t)return`<li class="g win"><span class="n">${esc(c.n)}</span><span class="d">0 km</span><span class="t">Found it!</span></li>`;
+    const d=dist(c,t),h=heat(d);let lab=prev===null?band(d):d<prev-1?'Warmer':d>prev+1?'Colder':'Same distance';prev=d;
+    return`<li class="g" style="--c:${col(h)}"><span class="n">${esc(c.n)}</span><span class="d">${fmt(d)}${arrow(bear(c,t))}</span><span class="t">${lab}</span></li>`}).reverse().join('');
+  const last=g.length?KEY.get(norm(g[g.length-1])):null;
+  if(last){const d=last===t?0:dist(last,t);$('merc').style.width=(last===t?100:Math.max(4,heat(d)*100))+'%';$('thermTxt').textContent=last===t?'Found it!':band(d)}
+  else{$('merc').style.width='0';$('thermTxt').textContent='Make a guess'}
+  $('guessbox').style.display=S.done?'none':'';
+  $('result').classList.toggle('open',S.done);
+  if(S.done)result();
+  globe.update();
+}
+
+function result(){
+  const pz=P[pIdx];
+  $('rTitle').textContent=S.won?(S.g.length===1?'First try!':'You found it!'):'Out of guesses';
+  $('rSub').textContent=S.won?`${pz.c} in ${S.g.length} of 6 guesses.`:`It was ${pz.c}.`;
+  $('stats').innerHTML=practice?'':[['Played',stats.played],['Win %',stats.played?Math.round(stats.wins/stats.played*100):0],['Streak',stats.streak],['Best',stats.best]].map(([l,v])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
+  $('stats').style.display=practice?'none':'';
+  $('shareBtn').style.display=practice?'none':'';
+  tick();
+}
+function tick(){const m=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)-new Date();const h=Math.floor(m/36e5),mi=Math.floor(m%36e5/6e4);$('nextTxt').textContent=practice?'':`Next country in ${h}h ${mi}m`}
+setInterval(()=>{if(S.done)tick()},30000);
+
+function msg(t){$('msg').textContent=t}
+function guess(raw){
+  if(S.done)return;
+  const c=KEY.get(norm(raw||''));
+  if(!c){msg(raw.trim()?`"${raw.trim()}" isn't on the list. Pick a suggestion.`:'Type a country first.');return}
+  if(S.g.some(n=>KEY.get(norm(n))===c)){msg(`You already guessed ${c.n}.`);return}
+  msg('');S.g.push(c.n);
+  const t=target();
+  if(c===t){S.done=true;S.won=true}else if(S.g.length>=6){S.done=true}
+  if(S.done&&!practice){stats.played++;if(S.won){stats.wins++;stats.streak=stats.last===day-1||stats.last===null&&stats.streak===0?stats.streak+1:1;stats.best=Math.max(stats.best,stats.streak)}else stats.streak=0;stats.last=S.won?day:stats.last;store.set('ft-stats',stats)}
+  if(!practice)store.set('ft-day-'+day,S);
+  $('gin').value='';closeSug();render();
+}
+
+let act=-1,items=[];
+function closeSug(){$('sug').classList.remove('open');act=-1}
+function showSug(){
+  const q=norm($('gin').value);if(!q){closeSug();return}
+  const used=new Set(S.g);
+  items=C.filter(c=>!used.has(c.n)&&norm(c.n).includes(q)).sort((a,b)=>norm(a.n).indexOf(q)-norm(b.n).indexOf(q)).slice(0,6);
+  if(!items.length){closeSug();return}
+  act=0;
+  $('sug').innerHTML=items.map((c,i)=>`<li><button type="button" role="option" data-i="${i}" class="${i===act?'act':''}">${esc(c.n)}</button></li>`).join('');
+  $('sug').classList.add('open');
+}
+$('gin').addEventListener('input',showSug);
+$('gin').addEventListener('keydown',e=>{
+  if(!$('sug').classList.contains('open'))return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=(act+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;[...$('sug').querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('act',i===act))}
+  else if(e.key==='Escape')closeSug();
+});
+$('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)guess(items[+b.dataset.i].n)});
+$('gform').addEventListener('submit',e=>{e.preventDefault();const v=$('gin').value;const exact=KEY.get(norm(v));if(!exact&&$('sug').classList.contains('open')&&items[act])guess(items[act].n);else guess(v)});
+document.addEventListener('click',e=>{if(!e.target.closest('#guessbox'))closeSug()});
+
+$('howBtn').addEventListener('click',()=>{const o=$('how').classList.toggle('open');$('howBtn').setAttribute('aria-expanded',o)});
+if(!store.get('ft-seen',false)){$('how').classList.add('open');$('howBtn').setAttribute('aria-expanded','true');store.set('ft-seen',true)}
+
+$('shareBtn').addEventListener('click',async()=>{
+  const t=target();
+  const sq=S.g.map(n=>{const c=KEY.get(norm(n));if(c===t)return'✅';const h=heat(dist(c,t));return h>.85?'🟥':h>.65?'🟧':h>.4?'🟨':'🟦'}).join('');
+  const link=/^https?:$/.test(location.protocol)?'\n'+location.origin+location.pathname:'';
+  const txt=`Fact Trail #${num} ${S.won?S.g.length:'X'}/6\n${sq}${link}`;
+  try{await navigator.clipboard.writeText(txt);$('shareBtn').textContent='Copied!'}catch(e){const a=$('shareTxt');a.value=txt;a.style.display='block';a.select();$('shareBtn').textContent='Copy the text below'}
+});
+$('practiceBtn').addEventListener('click',()=>{
+  practice=true;let n;do{n=Math.floor(Math.random()*P.length)}while(n===pIdx&&P.length>1);pIdx=n;F=deal(P[n],Math.random()*4294967296>>>0);S={g:[],done:false,won:false};prevShown=-1;msg('');render();window.scrollTo({top:0,behavior:'smooth'});
+});
+
+const globe=(()=>{
+  let ready=false,proj,path,svg,land,bord,byC=new Map(),rot=[-15,-20],anim=null,focus=null;
+  const ATL={unitedstatesofamerica:"United States",demrepcongo:"DR Congo",centralafricanrep:"Central African Republic",bosniaandherz:"Bosnia and Herzegovina",dominicanrep:"Dominican Republic",eqguinea:"Equatorial Guinea",ssudan:"South Sudan",solomonis:"Solomon Islands",marshallis:"Marshall Islands",antiguaandbarb:"Antigua and Barbuda",stkittsandnevis:"Saint Kitts and Nevis",stvinandgren:"Saint Vincent and the Grenadines",stlucia:"Saint Lucia",fedstsofmicronesia:"Micronesia",unitedrepublicoftanzania:"Tanzania",thebahamas:"Bahamas",republicofserbia:"Serbia",timor:"Timor-Leste"};
+  const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  async function init(){
+    try{
+      await load('https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js');
+      await load('https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js');
+      const topo=await(await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')).json();
+      const feats=topojson.feature(topo,topo.objects.countries).features;
+      land=topojson.feature(topo,topo.objects.land);
+      bord=topojson.mesh(topo,topo.objects.countries,(a,b)=>a!==b);
+      const taken=new Set();
+      for(const f of feats){const k=norm(f.properties.name||'');const c=KEY.get(ATL[k]?norm(ATL[k]):k);if(c&&!byC.has(c)){byC.set(c,f);taken.add(f)}}
+      for(const c of C){if(byC.has(c))continue;const f=feats.find(f=>!taken.has(f)&&d3.geoContains(f,[c.o,c.a]));if(f){byC.set(c,f);taken.add(f)}}
+      proj=d3.geoOrthographic().scale(172).translate([180,180]).clipAngle(90).precision(.4);
+      path=d3.geoPath(proj);
+      svg=d3.select('#gsvg');
+      svg.append('circle').attr('class','ocean').attr('cx',180).attr('cy',180).attr('r',172);
+      svg.append('path').attr('class','grat').datum(d3.geoGraticule10());
+      svg.append('path').attr('class','land').datum(land);
+      svg.append('g').attr('class','hits');
+      svg.append('path').attr('class','bord').datum(bord);
+      svg.append('g').attr('class','dots');
+      svg.call(d3.drag().on('start',()=>{if(anim){anim.stop();anim=null}}).on('drag',e=>{const s=180/(Math.PI*proj.scale());rot=[rot[0]+e.dx*s,Math.max(-90,Math.min(90,rot[1]-e.dy*s))];draw()}));
+      ready=true;$('globe').hidden=false;update();
+    }catch(e){/* no internet: the game still works without the globe */}
+  }
+  function hits(){
+    const t=target(),out=[];
+    S.g.forEach((n,i)=>{const c=KEY.get(norm(n));out.push({c,fill:c===t?'#3ccf7a':col(heat(dist(c,t))),last:i===S.g.length-1})});
+    if(S.done&&!S.won)out.push({c:t,fill:'#3ccf7a',last:true});
+    return out;
+  }
+  function draw(){
+    proj.rotate(rot);
+    svg.select('.grat').attr('d',path);
+    svg.select('.land').attr('d',path);
+    svg.select('.bord').attr('d',path);
+    const H=hits(),ctr=[-rot[0],-rot[1]];
+    svg.select('.hits').selectAll('path').data(H.filter(h=>byC.has(h.c))).join('path')
+      .attr('class',h=>'hit'+(h.last?' last':'')).style('fill',h=>h.fill).attr('d',h=>path(byC.get(h.c))||'');
+    const small=H.filter(h=>{const f=byC.get(h.c);return(!f||path.area(f)<40)&&d3.geoDistance([h.c.o,h.c.a],ctr)<Math.PI/2});
+    svg.select('.dots').selectAll('circle').data(small).join('circle').attr('class','dot').attr('r',h=>h.last?6:4.5)
+      .style('fill',h=>h.fill).attr('cx',h=>proj([h.c.o,h.c.a])[0]).attr('cy',h=>proj([h.c.o,h.c.a])[1]);
+  }
+  function update(){
+    if(!ready)return;
+    const H=hits(),f=H.length?H[H.length-1].c:null;
+    if(f&&f!==focus){
+      focus=f;if(anim)anim.stop();
+      const from=rot.slice();let lon=-f.o;while(lon-from[0]>180)lon-=360;while(lon-from[0]<-180)lon+=360;
+      const to=[lon,Math.max(-60,Math.min(60,-f.a))],ip=d3.interpolate(from,to);
+      anim=d3.timer(el=>{const k=Math.min(1,el/900);rot=ip(d3.easeCubicInOut(k));draw();if(k>=1){anim.stop();anim=null}});
+    }else{if(!f)focus=null;draw()}
+  }
+  return{init,update};
+})();
+
+render();
+globe.init();
+}
+</script>
+</body>
+</html>
