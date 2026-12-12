@@ -3,82 +3,137 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your stats · Fact Trail</title>
-<meta name="description" content="Your Fact Trail streaks and scores across every game.">
-<meta property="og:title" content="Your stats · Fact Trail">
-<meta property="og:description" content="Your Fact Trail streaks and scores across every game.">
+<title>Fact Trail: daily fun-fact puzzles</title>
+<meta name="description" content="Daily guessing games built on fun facts. Start with an obscure clue, follow the warmer and colder hints, and find the answer in 6 tries.">
+<meta property="og:title" content="Fact Trail: daily fun-fact puzzles">
+<meta property="og:description" content="Daily guessing games built on fun facts. Start with an obscure clue, follow the warmer and colder hints, and find the answer in 6 tries.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://playfacttrail.com/stats/">
+<meta property="og:url" content="https://playfacttrail.com/">
 <meta property="og:image" content="https://playfacttrail.com/img/og-hub.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://playfacttrail.com/img/og-hub.png">
 <meta name="theme-color" content="#141a33">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23141a33%22/%3E%3Cpath%20d%3D%22M12%2048c10-4%2012-16%2022-18s12-12%2018-16%22%20stroke%3D%22%23ffd23f%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%221%2010%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2214%22%20r%3D%226%22%20fill%3D%22%23ff5a3c%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f1e4,#0f1428);--ink:light-dark(#141a33,#eef1ff);--soft:light-dark(#5a6285,#a9b2dc);--card:light-dark(#fffdf7,#18224f);--sun:#ffd23f;--hot:#ff5a3c}
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e4,#0f1428);--ink:light-dark(#141a33,#eef1ff);--soft:light-dark(#5a6285,#a9b2dc);--card:light-dark(#fffdf7,#18224f);--sun:#ffd23f;--hot:#ff5a3c;--ice:#5fb7ff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;min-height:100vh}
 h1,h2{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--hot);outline-offset:3px}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px 56px}
-header{padding:32px 0 10px}
-.back{font-weight:800;font-size:14px;text-decoration:none;color:var(--soft)}
-header h1{font-size:clamp(36px,9vw,56px);margin-top:8px}
+header{padding:44px 0 26px}
+header h1{font-size:clamp(44px,11vw,72px);letter-spacing:-1px}
 header h1 span{color:var(--hot)}
-.tag{font-weight:700;color:var(--soft);margin:8px 0 0}
-.total{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 6px}
-.total div{background:#141a33;color:#fff;border-radius:16px;padding:14px 8px;text-align:center}
-.total b{display:block;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:clamp(24px,6vw,34px);color:var(--sun)}
-.total small{font-weight:800;font-size:13px;opacity:.85}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:22px}
-.g{background:var(--c);color:#fff;border-radius:22px;padding:18px 20px;box-shadow:0 14px 0 -6px rgba(0,0,0,.12)}
-.g h2{font-size:26px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.g h2 a{font-family:"Nunito Sans",sans-serif;font-weight:800;font-size:14px;text-decoration:none;background:#fff;color:#141a33;border-radius:12px;padding:6px 12px}
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0}
-.nums div{background:rgba(255,255,255,.16);border-radius:12px;padding:8px 4px;text-align:center}
-.nums b{display:block;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:22px}
-.nums small{font-weight:700;font-size:12px;opacity:.9}
-.dist{display:grid;gap:5px}
-.dist div{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:center;font-weight:800;font-size:13px}
-.dist i{display:block;height:20px;border-radius:6px;background:rgba(255,255,255,.22);font-style:normal;text-align:right;padding:0 7px;line-height:20px;min-width:24px}
-.dist i.top{background:var(--sun);color:#141a33}
-.empty{opacity:.85;font-weight:700;margin:12px 0 0}
+.tag{font-size:clamp(18px,4vw,21px);font-weight:700;color:var(--soft);margin:10px 0 0;max-width:34em}
+.path{height:10px;margin:22px 0 0;background:radial-gradient(circle,var(--ice) 0 4px,transparent 5px) 0 50%/22px 10px repeat-x;mask:linear-gradient(90deg,#000 0 60%,transparent);-webkit-mask:linear-gradient(90deg,#000 0 60%,transparent)}
+.path::after{content:"";display:block}
+.date{font-weight:800;margin:28px 0 12px;color:var(--soft);font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.game{display:flex;flex-direction:column;text-decoration:none;color:#fff;border-radius:24px;padding:22px;min-height:250px;position:relative;overflow:hidden;box-shadow:0 14px 0 -6px rgba(0,0,0,.12),0 24px 40px -20px rgba(0,0,0,.45);transition:transform .2s ease}
+.game:hover{transform:translateY(-3px) rotate(-.4deg)}
+.game.c{background:#2140c4}.game.a{background:#17794a}.game.m{background:#8a1c3a}.game.h{background:#6b4a12}.game.p{background:#22566b}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.nav a{font-weight:800;text-decoration:none;background:var(--card);border-radius:99px;padding:8px 16px;box-shadow:0 6px 14px -10px rgba(0,0,0,.4)}
+.game.soon{min-height:0;background:transparent;border:3px dashed light-dark(#cfc8b4,#2c3770);color:var(--soft);box-shadow:none;justify-content:center;text-align:center}
+.game.soon:hover{transform:none}
+.icon{width:58px;height:58px;margin-bottom:14px}
+.game h2{font-size:30px}
+.game p{margin:6px 0 0;font-weight:700;opacity:.9}
+.foot{margin-top:auto;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.status{font-weight:800;font-size:14px;background:rgba(255,255,255,.16);border-radius:99px;padding:5px 12px}
+.status.done{background:var(--sun);color:#141a33}
+.play{font-weight:800;background:#fff;color:#141a33;border-radius:14px;padding:10px 18px}
+.streak{font-weight:800;font-size:14px;opacity:.85}
+.how{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.how div{background:var(--card);border-radius:18px;padding:16px 18px}
+.how b{display:block;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:20px;margin-bottom:4px}
+.how b i{font-style:normal;color:var(--hot)}
+.how p{margin:0;color:var(--soft);font-weight:700;font-size:15px}
 footer{margin-top:40px;color:var(--soft);font-size:14px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <a class="back" href="../">&larr; All games</a>
-  <h1>Your <span>stats</span></h1>
-  <p class="tag">Saved in this browser only, so they won't follow you to another phone or computer.</p>
+  <h1>Fact <span>Trail</span></h1>
+  <p class="tag">Daily guessing games built on fun facts. Start with an obscure clue, follow the warmer and colder hints, and find the answer in 6 tries.</p>
+  <nav class="nav" aria-label="More"><a href="stats/">📊 Your stats</a><a href="archive/">🗓️ Past puzzles</a></nav>
+  <div class="path" aria-hidden="true"></div>
 </header>
-<section class="total" id="total" aria-label="All games"></section>
-<section class="games" id="games" aria-label="Each game"></section>
-<footer><a href="../archive/">Play past puzzles</a></footer>
+
+<p class="date" id="date">Today's puzzles</p>
+<section class="games" aria-label="Games">
+  <a class="game c" href="countries/">
+    <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#5fb7ff"/><path d="M18 20c7 3 9 10 16 8s9 5 14 3M14 38c9-2 12 6 20 4s10 6 16 2" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" fill="none"/></svg>
+    <h2>Countries</h2>
+    <p>Guess the mystery country. Each miss shows how far away you are and which way to go.</p>
+    <div class="foot"><span class="status" id="stC">Not played yet</span><span class="play">Play</span></div>
+    <span class="streak" id="skC"></span>
+  </a>
+  <a class="game a" href="animals/">
+    <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#3ccf7a"/><path d="M32 52V30M32 38L20 26M32 34l12-12M20 26l-5-8M20 26l2-9M44 22l-2-8M44 22l8-3" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" fill="none"/></svg>
+    <h2>Animals</h2>
+    <p>Guess the mystery endangered animal by climbing its family tree, from freezing to burning hot.</p>
+    <div class="foot"><span class="status" id="stA">Not played yet</span><span class="play">Play</span></div>
+    <span class="streak" id="skA"></span>
+  </a>
+  <a class="game m" href="movies/">
+    <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#ff5a3c"/><rect x="17" y="21" width="30" height="22" rx="4" fill="#ffd23f"/><path d="M28 27l9 5-9 5z" fill="#8a1c3a"/></svg>
+    <h2>Movies</h2>
+    <p>Guess the mystery movie. Each miss tells you if it's newer or older and what it has in common.</p>
+    <div class="foot"><span class="status" id="stM">Not played yet</span><span class="play">Play</span></div>
+    <span class="streak" id="skM"></span>
+  </a>
+  <a class="game h" href="history/">
+    <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#d9a441"/><path d="M21 17h22v5c0 5-6 7-8 10 2 3 8 5 8 10v5H21v-5c0-5 6-7 8-10-2-3-8-5-8-10z" fill="#ffd23f" stroke="#6b4a12" stroke-width="2"/></svg>
+    <h2>History</h2>
+    <p>Guess the mystery moment in history. Each miss tells you if it happened earlier or later, where, and what kind of event it was.</p>
+    <div class="foot"><span class="status" id="stH">Not played yet</span><span class="play">Play</span></div>
+    <span class="streak" id="skH"></span>
+  </a>
+  <a class="game p" href="paintings/">
+    <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#5fb7ff"/><path d="M32 14c-10 0-18 7-18 17s7 17 16 17c3 0 4-2 4-4s-2-3-2-5 2-3 4-3h5c5 0 9-4 9-9 0-8-8-13-18-13z" fill="#ffd23f"/><circle cx="24" cy="30" r="3.5" fill="#ff5a3c"/><circle cx="31" cy="22" r="3.5" fill="#22566b"/><circle cx="41" cy="25" r="3.5" fill="#3ccf7a"/></svg>
+    <h2>Paintings</h2>
+    <p>Guess the mystery masterpiece. Each miss tells you if it's older or newer and what it shares: style, artist or country.</p>
+    <div class="foot"><span class="status" id="stP">Not played yet</span><span class="play">Play</span></div>
+    <span class="streak" id="skP"></span>
+  </a>
+  <div class="game soon" aria-label="More games coming soon">
+    <h2 style="font-size:24px">More trails coming soon</h2>
+    <p>New games built on the same idea.</p>
+  </div>
+</section>
+
+<section class="how" aria-label="How every game works">
+  <div><b><i>1</i> Start cold</b><p>Every puzzle opens with one obscure fun fact.</p></div>
+  <div><b><i>2</i> Follow the heat</b><p>Each guess tells you if you're getting warmer or colder.</p></div>
+  <div><b><i>3</i> Six tries</b><p>Every miss unlocks an easier clue. New puzzles every day.</p></div>
+</section>
+
+<footer>Made with fun facts · playfacttrail.com</footer>
 </div>
-<script src="../games.js"></script>
 <script>
 {
-const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-let tp=0,tw=0,tStreak=0,tBest=0;
-const cards=GAMES.map(g=>{
-  const t=FT.today(g),dist=[0,0,0,0,0,0];let played=0,wins=0;
-  for(let d=0;d<=t;d++){const S=FT.day(g,d);if(S&&S.done){played++;if(S.won){wins++;dist[Math.min(6,S.g.length)-1]++}}}
-  const st=FT.get(g.key+'-stats',{streak:0,best:0,last:null});
-  const streak=st.last!==null&&st.last>=t-1?st.streak:0;
-  tp+=played;tw+=wins;tStreak=Math.max(tStreak,streak);tBest=Math.max(tBest,st.best||0);
-  const max=Math.max(1,...dist);
-  const body=played?`<div class="dist" aria-label="Guesses needed">${dist.map((n,i)=>`<div><span>${i+1}</span><i class="${n===max&&n>0?'top':''}" style="width:${Math.max(8,n/max*100)}%">${n}</i></div>`).join('')}</div>`:`<p class="empty">No ${esc(g.name.toLowerCase())} puzzles finished yet.</p>`;
-  return`<article class="g" style="--c:${g.color}"><h2>${esc(g.name)}<a href="../${g.id}/">Play</a></h2>
-    <div class="nums"><div><b>${played}</b><small>Played</small></div><div><b>${played?Math.round(wins/played*100):0}%</b><small>Won</small></div><div><b>${streak}</b><small>Streak</small></div><div><b>${st.best||0}</b><small>Best</small></div></div>${body}</article>`;
-});
-document.getElementById('games').innerHTML=cards.join('');
-document.getElementById('total').innerHTML=[['Puzzles played',tp],['Win rate',(tp?Math.round(tw/tp*100):0)+'%'],['Best current streak',tStreak],['Longest streak',tBest]].map(([l,v])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const now=new Date();
+const dayFrom=(y,m,d)=>Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(y,m,d))/864e5);
+document.getElementById('date').textContent="Today's puzzles · "+now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+function show(prefix,day,st,sk){
+  const S=get(prefix+'-day-'+day,null),stats=get(prefix+'-stats',null),el=document.getElementById(st);
+  if(S&&S.done){el.textContent=S.won?`Solved in ${S.g.length}/6 ✓`:'Played today: X/6';el.classList.add('done')}
+  else if(S&&S.g&&S.g.length){el.textContent=`In progress · ${S.g.length}/6`}
+  if(stats&&stats.streak&&stats.last!==null&&stats.last>=day-1)document.getElementById(sk).textContent=`🔥 ${stats.streak}-day streak`;
+}
+show('ft',dayFrom(2026,11,1),'stC','skC');
+show('fta',dayFrom(2026,11,12),'stA','skA');
+show('ftm',dayFrom(2026,11,12),'stM','skM');
+show('fth',dayFrom(2026,11,12),'stH','skH');
+show('ftp',dayFrom(2026,11,12),'stP','skP');
 }
 </script>
 <!-- Visitor stats (GoatCounter: no cookies, no personal data) -->

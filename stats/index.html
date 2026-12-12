@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your stats · Fact Trail</title>
+<meta name="description" content="Your Fact Trail streaks and scores across every game.">
+<meta property="og:title" content="Your stats · Fact Trail">
+<meta property="og:description" content="Your Fact Trail streaks and scores across every game.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://playfacttrail.com/stats/">
+<meta property="og:image" content="https://playfacttrail.com/img/og-hub.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://playfacttrail.com/img/og-hub.png">
+<meta name="theme-color" content="#141a33">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e4,#0f1428);--ink:light-dark(#141a33,#eef1ff);--soft:light-dark(#5a6285,#a9b2dc);--card:light-dark(#fffdf7,#18224f);--sun:#ffd23f;--hot:#ff5a3c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;min-height:100vh}
+h1,h2{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 56px}
+header{padding:32px 0 10px}
+.back{font-weight:800;font-size:14px;text-decoration:none;color:var(--soft)}
+header h1{font-size:clamp(36px,9vw,56px);margin-top:8px}
+header h1 span{color:var(--hot)}
+.tag{font-weight:700;color:var(--soft);margin:8px 0 0}
+.total{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 6px}
+.total div{background:#141a33;color:#fff;border-radius:16px;padding:14px 8px;text-align:center}
+.total b{display:block;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:clamp(24px,6vw,34px);color:var(--sun)}
+.total small{font-weight:800;font-size:13px;opacity:.85}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:22px}
+.g{background:var(--c);color:#fff;border-radius:22px;padding:18px 20px;box-shadow:0 14px 0 -6px rgba(0,0,0,.12)}
+.g h2{font-size:26px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.g h2 a{font-family:"Nunito Sans",sans-serif;font-weight:800;font-size:14px;text-decoration:none;background:#fff;color:#141a33;border-radius:12px;padding:6px 12px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0}
+.nums div{background:rgba(255,255,255,.16);border-radius:12px;padding:8px 4px;text-align:center}
+.nums b{display:block;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:22px}
+.nums small{font-weight:700;font-size:12px;opacity:.9}
+.dist{display:grid;gap:5px}
+.dist div{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:center;font-weight:800;font-size:13px}
+.dist i{display:block;height:20px;border-radius:6px;background:rgba(255,255,255,.22);font-style:normal;text-align:right;padding:0 7px;line-height:20px;min-width:24px}
+.dist i.top{background:var(--sun);color:#141a33}
+.empty{opacity:.85;font-weight:700;margin:12px 0 0}
+footer{margin-top:40px;color:var(--soft);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="../">&larr; All games</a>
+  <h1>Your <span>stats</span></h1>
+  <p class="tag">Saved in this browser only, so they won't follow you to another phone or computer.</p>
+</header>
+<section class="total" id="total" aria-label="All games"></section>
+<section class="games" id="games" aria-label="Each game"></section>
+<footer><a href="../archive/">Play past puzzles</a></footer>
+</div>
+<script src="../games.js"></script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+let tp=0,tw=0,tStreak=0,tBest=0;
+const cards=GAMES.map(g=>{
+  const t=FT.today(g),dist=[0,0,0,0,0,0];let played=0,wins=0;
+  for(let d=0;d<=t;d++){const S=FT.day(g,d);if(S&&S.done){played++;if(S.won){wins++;dist[Math.min(6,S.g.length)-1]++}}}
+  const st=FT.get(g.key+'-stats',{streak:0,best:0,last:null});
+  const streak=st.last!==null&&st.last>=t-1?st.streak:0;
+  tp+=played;tw+=wins;tStreak=Math.max(tStreak,streak);tBest=Math.max(tBest,st.best||0);
+  const max=Math.max(1,...dist);
+  const body=played?`<div class="dist" aria-label="Guesses needed">${dist.map((n,i)=>`<div><span>${i+1}</span><i class="${n===max&&n>0?'top':''}" style="width:${Math.max(8,n/max*100)}%">${n}</i></div>`).join('')}</div>`:`<p class="empty">No ${esc(g.name.toLowerCase())} puzzles finished yet.</p>`;
+  return`<article class="g" style="--c:${g.color}"><h2>${esc(g.name)}<a href="../${g.id}/">Play</a></h2>
+    <div class="nums"><div><b>${played}</b><small>Played</small></div><div><b>${played?Math.round(wins/played*100):0}%</b><small>Won</small></div><div><b>${streak}</b><small>Streak</small></div><div><b>${st.best||0}</b><small>Best</small></div></div>${body}</article>`;
+});
+document.getElementById('games').innerHTML=cards.join('');
+document.getElementById('total').innerHTML=[['Puzzles played',tp],['Win rate',(tp?Math.round(tw/tp*100):0)+'%'],['Best current streak',tStreak],['Longest streak',tBest]].map(([l,v])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
+}
+</script>
+<!-- Visitor stats (GoatCounter: no cookies, no personal data) -->
+<script data-goatcounter="https://playfacttrail.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paintings · Fact Trail</title>
+<meta name="description" content="Guess the mystery painting in 6 tries. Follow the fun-fact clues and get warmer by year, style, artist and country.">
+<meta property="og:title" content="Fact Trail: a daily painting puzzle">
+<meta property="og:description" content="Guess the mystery painting in 6 tries. Follow the fun-fact clues and get warmer by year, style, artist and country.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://playfacttrail.com/paintings/">
+<meta property="og:image" content="https://playfacttrail.com/img/og-paintings.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://playfacttrail.com/img/og-paintings.png">
+<meta name="theme-color" content="#22566b">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%2322566b%22/%3E%3Cpath%20d%3D%22M32%2012c-12%200-22%209-22%2020s9%2020%2020%2020c3%200%204-2%204-4s-2-3-2-5%202-3%204-3h6c6%200%2010-4%2010-10%200-10-9-18-20-18z%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2230%22%20r%3D%224%22%20fill%3D%22%23ff5a3c%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2221%22%20r%3D%224%22%20fill%3D%22%235fb7ff%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2224%22%20r%3D%224%22%20fill%3D%22%233ccf7a%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* Same postcard system, on a gallery-teal field */
+:root{color-scheme:light dark;--bg:light-dark(#22566b,#0a2028);--card:light-dark(#fffdf7,#16343f);--ink:light-dark(#10242c,#eaf5f8);--soft:light-dark(#566a72,#a3c3ce);--line:light-dark(#e3e0d4,#2b5260);--sun:#ffd23f;--hot:#ff5a3c;--ice:#5fb7ff;--on:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.disp{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 48px}
+.sr{position:absolute;left:-9999px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{color:var(--on);padding:28px 0 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(34px,8vw,48px);letter-spacing:-.5px}
+header h1 span{color:var(--sun)}
+.back{color:var(--on);opacity:.8;font-weight:800;font-size:14px;text-decoration:none;display:inline-block;margin-bottom:6px}
+.back:hover{opacity:1;text-decoration:underline}
+.meta{font-weight:700;opacity:.85;font-size:15px}
+.hbtn{background:transparent;border:2px solid rgba(255,255,255,.5);color:var(--on);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:800}
+
+#how{background:var(--sun);color:#10242c;border-radius:18px;padding:16px 20px;margin-bottom:16px;display:none}
+#how.open{display:block}
+#how ol{margin:6px 0 0;padding-left:20px}
+
+.post{background:var(--card);border-radius:22px;padding:22px 22px 20px;position:relative;box-shadow:0 14px 0 -6px rgba(0,0,0,.18),0 24px 40px -18px rgba(0,0,0,.45);overflow:hidden}
+.post::after{content:"";position:absolute;inset:auto 0 0 0;height:8px;background:repeating-linear-gradient(90deg,var(--hot) 0 22px,var(--card) 22px 30px,var(--sun) 30px 52px,var(--card) 52px 60px)}
+.stamp{position:absolute;top:16px;right:16px;width:74px;height:84px;border:3px dashed var(--line);border-radius:6px;display:grid;place-items:center;text-align:center;transform:rotate(4deg);background:light-dark(#fff4c7,#1f4654)}
+.stamp b{display:block;font-family:"Archivo Black",sans-serif;font-size:30px;line-height:1;color:var(--hot)}
+.stamp small{font-size:12px;font-weight:800;color:var(--soft)}
+.lbl{font-weight:800;color:var(--soft);font-size:14px;margin:0 90px 8px 0}
+.fact{font-size:clamp(20px,4.6vw,25px);line-height:1.3;font-weight:800;margin:0 90px 14px 0;min-height:3.9em;text-wrap:pretty}
+.fact.flip{animation:flip .45s ease}
+@keyframes flip{from{opacity:0;transform:translateY(10px) rotate(-1deg)}to{opacity:1;transform:none}}
+.dots{display:flex;gap:6px;margin-bottom:6px}
+.dots i{flex:1;height:8px;border-radius:9px;background:var(--line)}
+.dots i.on{background:var(--sun)}
+.dots i.cur{background:var(--hot)}
+.earlier{margin:0 90px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.earlier:not(:empty){margin-bottom:16px;padding-bottom:14px;border-bottom:2px dashed var(--line)}
+.earlier:not(:empty)~.lbl,.earlier:not(:empty)~.fact{margin-right:0}
+.earlier:not(:empty)~.fact{min-height:0}
+.earlier li{font-size:15px;color:var(--soft);padding-left:28px;position:relative}
+.earlier li span{position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--ink);font-size:12px;font-weight:800;display:grid;place-items:center}
+@media(max-width:420px){.stamp{width:58px;height:66px;top:12px;right:12px}.stamp b{font-size:24px}.lbl,.fact,.earlier{margin-right:66px}.earlier:not(:empty)~.lbl,.earlier:not(:empty)~.fact{margin-right:0}}
+
+.peek{margin:0 0 16px;color:var(--on);text-align:center}
+.pbox{border-radius:22px;overflow:hidden;aspect-ratio:4/3;background:rgba(0,0,0,.25);box-shadow:0 14px 0 -6px rgba(0,0,0,.18)}
+.pbox img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s ease,filter .9s ease}
+.pbox.full img{object-fit:contain}
+.peek small{display:block;font-weight:700;font-size:13px;opacity:.8;margin-top:6px}
+.therm{margin:22px 0 6px;color:var(--on)}
+.therm .row{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-bottom:6px}
+.tube{height:18px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
+.tube i{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;background:linear-gradient(90deg,var(--ice),var(--sun) 60%,var(--hot));transition:width .6s ease}
+
+.guessbox{position:relative;margin-top:16px}
+.gform{display:flex;gap:8px}
+.gform input{flex:1;font:inherit;font-size:17px;font-weight:700;padding:12px 16px;min-height:52px;border-radius:14px;border:3px solid transparent;background:var(--card);color:var(--ink)}
+.gform input:focus{border-color:var(--sun);outline:none}
+.go{background:var(--sun);color:#10242c;border:0;border-radius:14px;padding:0 22px;font-weight:800;min-height:52px}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border-radius:14px;box-shadow:0 16px 30px -10px rgba(0,0,0,.45);list-style:none;margin:0;padding:6px;z-index:5;display:none;max-height:340px;overflow:auto}
+.sug.open{display:block}
+.sug button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:10px 12px;min-height:44px;border-radius:10px;font-weight:700}
+.sug button small{color:var(--soft);font-weight:700;margin-left:6px}
+.sug button:hover,.sug button.act{background:light-dark(#fff1b8,#2b5260)}
+.msg{color:var(--sun);font-weight:800;min-height:1.6em;margin:8px 2px 0}
+
+/* Family tree: what you've pinned down so far */
+.tree{background:rgba(0,0,0,.16);color:var(--on);border-radius:18px;padding:14px 16px;margin-top:14px}
+.tree h3{margin:0 0 8px;font-size:14px;font-weight:800;opacity:.85}
+.tree ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tree li{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:10px;font-weight:800}
+.tree li small{opacity:.7;font-size:13px}
+.tree li b{background:rgba(255,255,255,.12);border-radius:10px;padding:5px 10px;font-weight:800;overflow-wrap:anywhere}
+.tree li.ok b{background:var(--sun);color:#10242c}
+.tree li.ok b::before{content:"✓ "}
+.tree .where{margin-top:10px;font-weight:700;font-size:14px;opacity:.9}
+
+.trail{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.g{background:var(--card);border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:12px 14px;border-left:8px solid var(--c,#999)}
+.g .n{font-weight:800;overflow-wrap:anywhere}
+.g .d{grid-column:1;font-weight:700;color:var(--soft);font-size:14px}
+.g .t{grid-row:1/3;grid-column:2;font-weight:800;font-size:14px;white-space:nowrap;padding:4px 10px;border-radius:99px;background:var(--c);color:#10242c}
+.g.win{border-left-color:#3ccf7a}.g.win .t{background:#3ccf7a}
+
+.result{display:none;background:var(--sun);color:#10242c;border-radius:22px;padding:22px;margin-top:18px;text-align:center}
+.result.open{display:block}
+.pic{margin:0 0 16px;display:none}
+.pic.on{display:block;animation:pop .5s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.pic img{display:block;width:100%;border-radius:16px;background:rgba(255,255,255,.5)}
+.pic figcaption{font-size:12px;font-weight:700;margin-top:6px;opacity:.75}
+.pic figcaption a{color:inherit}
+.pic img{max-height:420px;object-fit:contain;width:auto;max-width:100%;margin:0 auto;box-shadow:0 6px 18px -6px rgba(0,0,0,.4)}
+
+.result h2{font-size:clamp(28px,7vw,40px);margin-bottom:6px}
+.sci{font-style:italic;font-weight:700;margin:2px 0 10px}
+.badge{display:inline-block;border-radius:99px;padding:4px 12px;font-weight:800;font-size:14px;color:#fff}
+.badge.CR{background:#c0262d}.badge.EN{background:#e0601f}.badge.VU{background:#8a6d00}
+.threat{background:rgba(255,255,255,.55);border-radius:14px;padding:10px 14px;margin:12px 0 0;text-align:left;font-weight:700}
+.threat a{color:#10242c}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
+.stats div{background:rgba(255,255,255,.55);border-radius:12px;padding:8px 4px}
+.stats b{display:block;font-family:"Archivo Black",sans-serif;font-size:24px}
+.stats small{font-size:13px;font-weight:700}
+.rbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.rbtns button{border:0;border-radius:12px;padding:0 18px;min-height:46px;font-weight:800;background:#10242c;color:#fff}
+.rbtns button.alt{background:transparent;border:2px solid #10242c;color:#10242c}
+.more{margin:10px 0 0;font-weight:800;font-size:14px}.more a{color:inherit}
+#shareTxt{width:100%;margin-top:10px;font:14px/1.4 ui-monospace,monospace;border-radius:10px;padding:8px;display:none}
+.note{color:rgba(255,255,255,.75);font-size:13px;text-align:center;margin-top:26px}
+.note a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><a class="back" href="../">&larr; All games</a><h1>Fact <span>Trail</span></h1><div class="meta" id="meta">Daily painting puzzle</div></div>
+  <button class="hbtn" id="howBtn" aria-expanded="false" aria-controls="how">How to play</button>
+</header>
+
+<section id="how" aria-label="How to play">
+  <strong>Guess the mystery painting in 6 tries.</strong>
+  <ol>
+    <li>You start with one obscure fun fact.</li>
+    <li>A blurry close-up of the painting <b>gets clearer and zooms out</b> with every wrong guess.</li>
+    <li>Guess any painting (typing an artist's name shows their works). You'll see if the answer was painted <b>earlier or later</b>, and whether it shares the <b>style</b>, the <b>artist</b> or the artist's <b>country</b>.</li>
+    <li>Every miss unlocks a new fact. At the end you'll see the painting itself.</li>
+  </ol>
+</section>
+
+<section class="peek" id="peek" hidden aria-label="Close-up of today's painting">
+  <div class="pbox"><img id="pImg" alt="A blurry close-up of today's mystery painting"></div>
+  <small id="pTxt">A close-up of the painting. It gets clearer with every guess.</small>
+</section>
+
+<section class="post" aria-live="polite">
+  <div class="stamp"><div><b id="stampN">1</b><small>of 6</small></div></div>
+  <ul class="earlier" id="earlier"></ul>
+  <p class="lbl" id="clueLbl">Clue 1</p>
+  <p class="fact" id="fact"></p>
+  <div class="dots" id="dots"></div>
+</section>
+
+<section class="therm" aria-label="Closeness">
+  <div class="row"><span>Freezing</span><span id="thermTxt">Make a guess</span><span>Burning hot</span></div>
+  <div class="tube"><i id="merc"></i></div>
+</section>
+
+<section class="guessbox" id="guessbox">
+  <form class="gform" id="gform" autocomplete="off">
+    <label for="gin" class="sr">Your guess</label>
+    <input id="gin" placeholder="Type a painting or artist…" aria-autocomplete="list" aria-controls="sug" spellcheck="false">
+    <button class="go" id="goBtn" type="submit">Guess</button>
+  </form>
+  <ul class="sug" id="sug" role="listbox"></ul>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</section>
+
+<section class="tree" id="tree" aria-label="What you know so far">
+  <h3>What you know so far</h3>
+  <ol id="treeList"></ol>
+  <div class="where" id="where"></div>
+</section>
+
+<ol class="trail" id="trail" aria-label="Your guesses"></ol>
+
+<section class="result" id="result" aria-live="polite">
+<figure class="pic" id="rPic"><img id="rImg" alt=""><figcaption id="rCap"></figcaption></figure>
+  <h2 id="rTitle"></h2>
+  <p id="rSub" style="margin:0;font-weight:700"></p>
+  <p class="sci" id="rSci"></p>
+  <div class="stats" id="stats"></div>
+  <div class="rbtns">
+    <button id="shareBtn">Share result</button>
+    <button class="alt" id="practiceBtn">Play a random painting</button>
+  </div>
+  <textarea id="shareTxt" rows="4" readonly aria-label="Result to copy"></textarea>
+  <p id="nextTxt" style="margin:12px 0 0;font-weight:700;font-size:14px"></p>
+  <p class="more"><a href="../archive/#paintings">Play past puzzles</a> · <a href="../stats/">Your stats</a></p>
+</section>
+
+<p class="note">A new painting every day. All answers are public-domain works; pictures come from Wikipedia.</p>
+</div>
+
+<script src="data.js"></script>
+<script>
+{
+const LBL=['Freezing','Cool','Warm','Hot','Burning hot'];
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const ALL=[...PAINTINGS,...EXTRAS];
+const KEY=new Map();
+ALL.forEach(x=>KEY.set(norm(x.n),x));
+ALL.forEach(x=>(x.a||[]).forEach(a=>{if(!KEY.has(norm(a)))KEY.set(norm(a),x)}));
+const yr=y=>y<0?`${-y} BC`:y<1000?`AD ${y}`:String(y);
+const show=x=>`${x.n} (${yr(x.y)})`;
+
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,seed){const r=rng(seed),b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function deal(pz,seed){const r=rng(seed),two=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b.slice(0,2)};return[...two(pz.h),...two(pz.m),...two(pz.e)]}
+
+const ORDER=shuffle(PAINTINGS.map((_,i)=>i),1503);
+const now=new Date();
+let day=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2026,11,12))/864e5);
+let num=day+1;
+// Archive: ?day=N plays an earlier day's puzzle (doesn't change your streak)
+const today0=day;let archive=false;
+{const q=parseInt(new URLSearchParams(location.search).get('day'));if(q>=1&&q<num){archive=true;day=q-1;num=q}}
+const pdate=()=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-(today0-day));
+let practice=false,pIdx=ORDER[((day%ORDER.length)+ORDER.length)%ORDER.length];
+let S=store.get('ftp-day-'+day,{g:[],done:false,won:false});
+let stats=store.get('ftp-stats',{played:0,wins:0,streak:0,best:0,last:null});
+let prevShown=-1;
+let F=deal(PAINTINGS[pIdx],day*7919+pIdx+1);
+const target=()=>PAINTINGS[pIdx];
+
+// How a guess compares with the answer
+function cmp(a,b){
+  const dy=b.y-a.y,d=Math.abs(dy);
+  const yc=Math.max(0,1-Math.log10(1+d)/2.6);
+  const art=a.by===b.by,mv=a.mv===b.mv,nat=a.from===b.from;
+  return{dy,art,mv,nat,heat:Math.min(.97,.45*yc+(mv?.25:0)+(art?.18:0)+(nat?.1:0))};
+}
+const band=h=>LBL[h<.3?0:h<.45?1:h<.6?2:h<.75?3:4];
+function yearTxt(dy){if(dy===0)return'Painted the same year';const n=Math.abs(dy),w=dy>0?'later':'earlier';return`Painted ${n<=5?'within 5 years':n<=20?'6–20 years':n<=50?'21–50 years':n<=100?'51–100 years':'100+ years'} ${w}`}
+function detail(r,c){const b=[yearTxt(r.dy)];
+  if(r.art)b.push('same artist');
+  b.push(r.mv?'same style: '+c.mv:'different style');
+  if(!r.art)b.push(r.nat?'artist from the same country':'artist from a different country');
+  return b.join(' · ')}
+const col=h=>{const A=[95,183,255],B=[255,210,63],Z=[255,90,60];const[p,q,k]=h<.6?[A,B,h/.6]:[B,Z,(h-.6)/.4];return`rgb(${p.map((v,i)=>Math.round(v+(q[i]-v)*k)).join(',')})`};
+
+function renderKnown(){
+  const t=target(),g=S.g.map(n=>KEY.get(norm(n))).filter(x=>x&&x!==t);
+  let lo=-Infinity,hi=Infinity,exact=null;
+  g.forEach(x=>{if(x.y===t.y)exact=x.y;else if(x.y<t.y)lo=Math.max(lo,x.y+1);else hi=Math.min(hi,x.y-1)});
+  const yrs=S.done?yr(t.y):exact!==null?yr(exact):lo>-Infinity&&hi<Infinity?(lo===hi?yr(lo):`${yr(lo)} – ${yr(hi)}`):lo>-Infinity?`${yr(lo)} or later`:hi<Infinity?`${yr(hi)} or earlier`:'';
+  const pick=(k)=>{const ok=S.done||g.some(x=>x[k]===t[k]);return[ok?t[k]:'',ok?[]:[...new Set(g.map(x=>x[k]))]]};
+  const[mv,mvNo]=pick('mv'),[by,byNo]=pick('by'),[from,fromNo]=pick('from');
+  const row=(l,ok,txt,extra)=>`<li class="${ok?'ok':''}"><small>${l}</small><b>${txt?esc(txt):'?'}${extra?` <span style="font-weight:700;opacity:.75">(${esc(extra)})</span>`:''}</b></li>`;
+  $('treeList').innerHTML=
+    row('Year',S.done||exact!==null,yrs,'')+
+    row('Style',!!mv,mv,mvNo.length?'not '+mvNo.join(', '):'')+
+    row('Artist',!!by,by,'')+
+    row('Country',!!from,from,fromNo.length?'not '+fromNo.join(', '):'');
+  $('where').textContent=g.length||S.done?'':'Guess any painting to start narrowing it down.';
+}
+const ZOOM=[2.6,2.1,1.7,1.4,1.15,1],BLUR=[9,6,4,2.5,1,0];
+async function updatePeek(stage){
+  const t=target(),key=t.w||t.n,p=await picFor(key);
+  if(target()!==t)return;
+  const box=$('peek');if(!p){box.hidden=true;return}
+  const img=$('pImg');if(img.dataset.k!==key){img.dataset.k=key;img.src=p.src}
+  box.hidden=false;
+  const r=rng(pIdx*131+7),ox=20+r()*60,oy=20+r()*60;
+  const done=S.done,k=done?1:ZOOM[stage],b=done?0:BLUR[stage];
+  $('peek').querySelector('.pbox').classList.toggle('full',done);
+  img.style.transformOrigin=`${ox}% ${oy}%`;img.style.transform=`scale(${k})`;img.style.filter=b?`blur(${b}px)`:'none';
+  $('pTxt').textContent=done?`${t.n}, ${t.by} (${yr(t.y)})`:stage<5?'A close-up of the painting. It gets clearer with every guess.':'Last chance: here is the whole painting.';
+}
+function render(){
+  const t=target(),g=S.g;
+  $('meta').textContent=practice?'Practice round':`Painting #${num} · ${pdate().toLocaleDateString(undefined,{month:'short',day:'numeric'})}${archive?' · from the archive':''}`;
+  const shown=S.done?6:Math.min(g.length+1,6);
+  const cur=S.done?(S.won?g.length:6):shown;
+  $('stampN').textContent=cur;
+  $('clueLbl').textContent=S.done?`The answer was: ${t.n}`:`Clue ${shown}`;
+  const f=$('fact');f.textContent=F[cur-1];
+  if(prevShown!==cur){f.classList.remove('flip');void f.offsetWidth;f.classList.add('flip');prevShown=cur}
+  $('dots').innerHTML=F.map((_,i)=>`<i class="${i===cur-1?'cur':i<shown?'on':''}"></i>`).join('');
+  const others=[];for(let i=0;i<shown;i++)if(i!==cur-1)others.push(i);
+  $('earlier').innerHTML=others.map(i=>`<li><span>${i+1}</span>${esc(F[i])}</li>`).join('');
+  let prev=null;
+  $('trail').innerHTML=g.map(n=>{const c=KEY.get(norm(n));if(!c)return'';
+    if(c===t)return`<li class="g win"><span class="n">${esc(show(c))}</span><span class="d">You found it</span><span class="t">Found it!</span></li>`;
+    const r=cmp(c,t);const lab=prev===null?band(r.heat):r.heat>prev+.001?'Warmer':r.heat<prev-.001?'Colder':'Same';prev=r.heat;
+    return`<li class="g" style="--c:${col(r.heat)}"><span class="n">${esc(show(c))}</span><span class="d">${esc(detail(r,c))}</span><span class="t">${lab}</span></li>`}).reverse().join('');
+  const last=g.length?KEY.get(norm(g[g.length-1])):null;
+  if(last){const win=last===t,h=win?1:cmp(last,t).heat;$('merc').style.width=(win?100:Math.max(4,h*100))+'%';$('thermTxt').textContent=win?'Found it!':band(h)}
+  else{$('merc').style.width='0';$('thermTxt').textContent='Make a guess'}
+  renderKnown();
+  updatePeek(S.done?5:Math.min(5,S.g.length));
+  $('guessbox').style.display=S.done?'none':'';
+  $('result').classList.toggle('open',S.done);
+  if(S.done)result();
+}
+
+const PIC={};
+async function picFor(title){
+  if(PIC[title]!==undefined)return PIC[title];
+  try{const j=await(await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=800&redirects=1&format=json&origin=*&titles='+encodeURIComponent(title))).json();
+    const p=Object.values(j.query.pages)[0];
+    PIC[title]=p&&p.thumbnail?{src:p.thumbnail.source,page:'https://en.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_'))}:null}
+  catch(e){PIC[title]=null}
+  return PIC[title];
+}
+async function showPic(title,alt){
+  const fig=$('rPic'),img=$('rImg');
+  if(fig.dataset.t===title)return;fig.dataset.t=title;fig.classList.remove('on');
+  const p=await picFor(title);if(!p||fig.dataset.t!==title)return;
+  img.onload=()=>{if(fig.dataset.t===title)fig.classList.add('on')};
+  img.alt=alt;img.src=p.src;$('rCap').innerHTML=`Painting · <a href="${p.page}" target="_blank" rel="noopener">Wikipedia</a>`;
+}
+function result(){
+  const t=target();
+  showPic(t.w||t.n,t.n+' by '+t.by);
+  $('rTitle').textContent=S.won?(S.g.length===1?'First try!':'You found it!'):'Out of guesses';
+  $('rSub').textContent=S.won?`${t.n}, in ${S.g.length} of 6 guesses.`:`It was: ${t.n}.`;
+  $('rSci').textContent=`${yr(t.y)} · ${t.by} · ${t.at}`;
+  $('stats').innerHTML=practice?'':[['Played',stats.played],['Win %',stats.played?Math.round(stats.wins/stats.played*100):0],['Streak',stats.streak],['Best',stats.best]].map(([l,v])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
+  $('stats').style.display=practice?'none':'';
+  $('shareBtn').style.display=practice?'none':'';
+  tick();
+}
+function tick(){const m=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)-new Date();const h=Math.floor(m/36e5),mi=Math.floor(m%36e5/6e4);$('nextTxt').textContent=practice||archive?'':`Next painting in ${h}h ${mi}m`}
+setInterval(()=>{if(S.done)tick()},30000);
+
+function msg(t){$('msg').textContent=t}
+function guess(raw){
+  if(S.done)return;
+  const c=KEY.get(norm(raw||''));
+  if(!c){msg(String(raw).trim()?`"${String(raw).trim()}" isn't on the list yet. Pick a suggestion.`:'Type a painting first.');return}
+  if(S.g.some(n=>KEY.get(norm(n))===c)){msg(`You already guessed ${c.n}.`);return}
+  msg('');S.g.push(c.n);
+  const t=target();
+  if(c===t){S.done=true;S.won=true}else if(S.g.length>=6){S.done=true}
+  if(S.done&&!practice&&!archive){stats.played++;if(S.won){stats.wins++;stats.streak=stats.last===day-1||stats.last===null&&stats.streak===0?stats.streak+1:1;stats.best=Math.max(stats.best,stats.streak)}else stats.streak=0;stats.last=S.won?day:stats.last;store.set('ftp-stats',stats)}
+  if(S.done&&!practice){try{window.goatcounter&&goatcounter.count({path:'paintings-finished-'+(S.won?'won':'lost'),title:'Finished Paintings ('+(S.won?'won':'lost')+')',event:true})}catch(e){}}
+  if(!practice)store.set('ftp-day-'+day,S);
+  $('gin').value='';closeSug();render();
+}
+
+let act=-1,items=[];
+function closeSug(){$('sug').classList.remove('open');act=-1}
+function showSug(){
+  const q=norm($('gin').value);if(!q){closeSug();return}
+  const used=new Set(S.g),scored=[];
+  ALL.forEach(x=>{if(used.has(x.n))return;let best=null;
+    [x.n,...(x.a||[]),x.by].forEach(nm=>{const i=norm(nm).indexOf(q);if(i>=0&&(best===null||i<best.i))best={i,via:nm}});
+    if(best)scored.push({x,i:best.i,via:best.via})});
+  scored.sort((a,b)=>a.i-b.i||a.x.n.length-b.x.n.length);
+  items=scored.slice(0,7);
+  if(!items.length){closeSug();return}
+  act=0;
+  $('sug').innerHTML=items.map((s,i)=>`<li><button type="button" role="option" data-i="${i}" class="${i===act?'act':''}">${esc(s.x.n)}<small>${esc(s.x.by)}${s.via!==s.x.n&&s.via!==s.x.by?' · '+esc(s.via):''}</small></button></li>`).join('');
+  $('sug').classList.add('open');
+}
+$('gin').addEventListener('input',showSug);
+$('gin').addEventListener('keydown',e=>{
+  if(!$('sug').classList.contains('open'))return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=(act+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;[...$('sug').querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('act',i===act))}
+  else if(e.key==='Escape')closeSug();
+});
+$('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)guess(items[+b.dataset.i].x.n)});
+$('gform').addEventListener('submit',e=>{e.preventDefault();const v=$('gin').value;const exact=KEY.get(norm(v));if(!exact&&$('sug').classList.contains('open')&&items[act])guess(items[act].x.n);else guess(v)});
+document.addEventListener('click',e=>{if(!e.target.closest('#guessbox'))closeSug()});
+
+$('howBtn').addEventListener('click',()=>{const o=$('how').classList.toggle('open');$('howBtn').setAttribute('aria-expanded',o)});
+if(!store.get('ftp-seen',false)){$('how').classList.add('open');$('howBtn').setAttribute('aria-expanded','true');store.set('ftp-seen',true)}
+
+$('shareBtn').addEventListener('click',async()=>{
+  const t=target();
+  const sq=S.g.map(n=>{const c=KEY.get(norm(n));if(c===t)return'✅';const h=cmp(c,t).heat;return h>.75?'🟥':h>.6?'🟧':h>.45?'🟨':'🟦'}).join('');
+  const link=/^https?:$/.test(location.protocol)?'\n'+location.origin+location.pathname:'';
+  const txt=`Fact Trail: Paintings #${num} ${S.won?S.g.length:'X'}/6\n${sq}${link}`;
+  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}await navigator.clipboard.writeText(txt);$('shareBtn').textContent='Copied!'}catch(e){const a=$('shareTxt');a.value=txt;a.style.display='block';a.select();$('shareBtn').textContent='Copy the text below'}
+});
+$('practiceBtn').addEventListener('click',()=>{
+  practice=true;let n;do{n=Math.floor(Math.random()*PAINTINGS.length)}while(n===pIdx&&PAINTINGS.length>1);pIdx=n;F=deal(PAINTINGS[n],Math.random()*4294967296>>>0);S={g:[],done:false,won:false};prevShown=-1;msg('');render();window.scrollTo({top:0,behavior:'smooth'});
+});
+
+render();
+}
+</script>
+<!-- Visitor stats (GoatCounter: no cookies, no personal data) -->
+<script data-goatcounter="https://playfacttrail.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

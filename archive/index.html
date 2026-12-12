@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive · Fact Trail</title>
+<meta name="description" content="Play every past Fact Trail puzzle you missed.">
+<meta property="og:title" content="Archive · Fact Trail">
+<meta property="og:description" content="Play every past Fact Trail puzzle you missed.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://playfacttrail.com/archive/">
+<meta property="og:image" content="https://playfacttrail.com/img/og-hub.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://playfacttrail.com/img/og-hub.png">
+<meta name="theme-color" content="#141a33">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e4,#0f1428);--ink:light-dark(#141a33,#eef1ff);--soft:light-dark(#5a6285,#a9b2dc);--card:light-dark(#fffdf7,#18224f);--sun:#ffd23f;--hot:#ff5a3c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;min-height:100vh}
+h1,h2{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 56px}
+header{padding:32px 0 10px}
+.back{font-weight:800;font-size:14px;text-decoration:none;color:var(--soft)}
+header h1{font-size:clamp(36px,9vw,56px);margin-top:8px}
+header h1 span{color:var(--hot)}
+.tag{font-weight:700;color:var(--soft);margin:8px 0 0}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
+.jump a{text-decoration:none;font-weight:800;font-size:14px;color:#fff;background:var(--c);border-radius:99px;padding:6px 14px}
+section{margin-top:28px;scroll-margin-top:16px}
+section h2{font-size:26px;display:flex;align-items:center;gap:10px}
+section h2 i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.day{display:block;text-decoration:none;background:var(--card);border-radius:16px;padding:12px 14px;border-left:6px solid var(--c);box-shadow:0 8px 18px -12px rgba(0,0,0,.35)}
+.day b{display:block;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:18px}
+.day small{display:block;color:var(--soft);font-weight:700;font-size:13px}
+.day span{display:inline-block;margin-top:6px;font-weight:800;font-size:13px;border-radius:99px;padding:2px 10px;background:light-dark(#efe9d8,#24306a)}
+.day span.won{background:#3ccf7a;color:#102016}.day span.lost{background:#ffb4a6;color:#3a0e06}
+footer{margin-top:40px;color:var(--soft);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="../">&larr; All games</a>
+  <h1>Puzzle <span>archive</span></h1>
+  <p class="tag">Missed a day? Play any past puzzle. Archive games don't change your streak.</p>
+  <nav class="jump" id="jump" aria-label="Jump to a game"></nav>
+</header>
+<div id="list"></div>
+<footer><a href="../stats/">See your stats</a></footer>
+</div>
+<script src="../games.js"></script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+document.getElementById('jump').innerHTML=GAMES.map(g=>`<a href="#${g.id}" style="--c:${g.color}">${esc(g.name)}</a>`).join('');
+document.getElementById('list').innerHTML=GAMES.map(g=>{
+  const t=FT.today(g),days=[];
+  for(let d=t;d>=0;d--){
+    const S=FT.day(g,d),n=d+1,url=`../${g.id}/`+(d===t?'':`?day=${n}`);
+    const st=S&&S.done?(S.won?`<span class="won">✓ ${S.g.length}/6</span>`:'<span class="lost">X/6</span>'):S&&S.g&&S.g.length?`<span>In progress</span>`:`<span>Play</span>`;
+    days.push(`<a class="day" href="${url}" style="--c:${g.color}"><b>#${n}</b><small>${d===t?'Today':FT.date(g,d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</small>${st}</a>`);
+  }
+  return`<section id="${g.id}" style="--c:${g.color}"><h2><i></i>${esc(g.name)}</h2><div class="days">${days.join('')}</div></section>`;
+}).join('');
+if(location.hash){const el=document.querySelector(location.hash);if(el)el.scrollIntoView()}
+}
+</script>
+<!-- Visitor stats (GoatCounter: no cookies, no personal data) -->
+<script data-goatcounter="https://playfacttrail.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
